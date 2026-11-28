@@ -14,8 +14,12 @@
     "description": "SAS grammar for tree-sitter",
     "authors": [
       {
-        "name": "MIC Project"
+        "name": "Rajwanur Rahman",
+        "email": "rajwanur@gmail.com"
       }
-    ]
+    ],
+    "links": {
+      "repository": "https://github.com/rajwanur/tree-sitter-sas"
+    }
   }
 }

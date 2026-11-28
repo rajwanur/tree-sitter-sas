@@ -3,3 +3,7 @@ build/
 target/
 *.wasm
 Cargo.lock
+.ts-cache/
+log.html
+.DS_Store
+Thumbs.db
