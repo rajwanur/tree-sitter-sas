@@ -752,6 +752,158 @@ quit;
             (data_set_option_key
               (identifier)))))
       body: (proc_body
-        (bare_statement
-          (identifier)
+        (proc_statement
+          keyword: (proc_statement_keyword)
           (document_path))))))
+
+================================================================================
+SAS/GRAPH global statements and legacy graph PROCs
+================================================================================
+goptions reset=all device=png hsize=6in vsize=4in cback=white;
+axis1 label=(a=90 "Response") order=(0 to 100 by 20) minor=(n=1);
+legend1 label=none position=(bottom center outside) frame;
+pattern1 value=solid color=vibg;
+symbol1 value=dot color=blue interpol=join line=1 width=2;
+note height=1.5 "Annotation note";
+
+proc gchart data=sashelp.cars;
+  vbar3d type / sumvar=msrp;
+  pie make / sumvar=invoice;
+run;
+quit;
+
+proc gmap map=maps.us data=mydata;
+  id state;
+  choro sales / levels=5;
+run;
+quit;
+--------------------------------------------------------------------------------
+
+(source_file
+  (global_statement
+    (goptions_statement
+      key: (graph_option_key
+        (identifier))
+      (identifier)
+      key: (graph_option_key
+        (identifier))
+      (identifier)
+      key: (graph_option_key
+        (identifier))
+      (number)
+      (identifier)
+      key: (graph_option_key
+        (identifier))
+      (number)
+      (identifier)
+      key: (graph_option_key
+        (identifier))
+      (identifier)))
+  (global_statement
+    (axis_statement
+      key: (graph_option_key
+        (identifier))
+      (identifier)
+      (number)
+      (quoted_string
+        (double_quoted_string))
+      key: (graph_option_key
+        (identifier))
+      (number)
+      (identifier)
+      (number)
+      (identifier)
+      (number)
+      key: (graph_option_key
+        (identifier))
+      (identifier)
+      (number)))
+  (global_statement
+    (legend_statement
+      key: (graph_option_key
+        (identifier))
+      (identifier)
+      key: (graph_option_key
+        (identifier))
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)))
+  (global_statement
+    (pattern_statement
+      key: (graph_option_key
+        (identifier))
+      (identifier)
+      key: (graph_option_key
+        (identifier))
+      (identifier)))
+  (global_statement
+    (symbol_statement
+      key: (graph_option_key
+        (identifier))
+      (identifier)
+      key: (graph_option_key
+        (identifier))
+      (identifier)
+      key: (graph_option_key
+        (identifier))
+      (identifier)
+      key: (graph_option_key
+        (identifier))
+      (number)
+      key: (graph_option_key
+        (identifier))
+      (number)))
+  (global_statement
+    (note_statement
+      key: (graph_option_key
+        (identifier))
+      (number)
+      (quoted_string
+        (double_quoted_string))))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      options: (proc_options
+        (proc_option
+          (proc_option_key
+            (identifier))
+          (dotted_identifier
+            base: (identifier)
+            member: (identifier))))
+      body: (proc_body
+        (proc_statement
+          keyword: (proc_statement_keyword)
+          (identifier)
+          (identifier)
+          (identifier))
+        (proc_statement
+          keyword: (proc_statement_keyword)
+          (identifier)
+          (identifier)
+          (identifier)))))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      options: (proc_options
+        (proc_option
+          (proc_option_key
+            (identifier))
+          (dotted_identifier
+            base: (identifier)
+            member: (identifier)))
+        (proc_option
+          (proc_option_key
+            (identifier))
+          (identifier)))
+      body: (proc_body
+        (proc_statement
+          keyword: (proc_statement_keyword)
+          (identifier))
+        (proc_statement
+          keyword: (proc_statement_keyword)
+          (identifier)
+          (identifier)
+          (number))))))
