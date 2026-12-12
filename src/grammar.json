@@ -579,6 +579,86 @@
       "type": "PATTERN",
       "value": "[sS][tT][aA][tT][gG][rR][aA][pP][hH]"
     },
+    "_kw_begingraph": {
+      "type": "PATTERN",
+      "value": "[bB][eE][gG][iI][nN][gG][rR][aA][pP][hH]"
+    },
+    "_kw_endgraph": {
+      "type": "PATTERN",
+      "value": "[eE][nN][dD][gG][rR][aA][pP][hH]"
+    },
+    "_kw_layout": {
+      "type": "PATTERN",
+      "value": "[lL][aA][yY][oO][uU][tT]"
+    },
+    "_kw_endlayout": {
+      "type": "PATTERN",
+      "value": "[eE][nN][dD][lL][aA][yY][oO][uU][tT]"
+    },
+    "_kw_discreteattrmap": {
+      "type": "PATTERN",
+      "value": "[dD][iI][sS][cC][rR][eE][tT][eE][aA][tT][tT][rR][mM][aA][pP]"
+    },
+    "_kw_enddiscreteattrmap": {
+      "type": "PATTERN",
+      "value": "[eE][nN][dD][dD][iI][sS][cC][rR][eE][tT][eE][aA][tT][tT][rR][mM][aA][pP]"
+    },
+    "_kw_rangeattrmap": {
+      "type": "PATTERN",
+      "value": "[rR][aA][nN][gG][eE][aA][tT][tT][rR][mM][aA][pP]"
+    },
+    "_kw_endrangeattrmap": {
+      "type": "PATTERN",
+      "value": "[eE][nN][dD][rR][aA][nN][gG][eE][aA][tT][tT][rR][mM][aA][pP]"
+    },
+    "_kw_cell": {
+      "type": "PATTERN",
+      "value": "[cC][eE][lL][lL]"
+    },
+    "_kw_endcell": {
+      "type": "PATTERN",
+      "value": "[eE][nN][dD][cC][eE][lL][lL]"
+    },
+    "_kw_cellheader": {
+      "type": "PATTERN",
+      "value": "[cC][eE][lL][lL][hH][eE][aA][dD][eE][rR]"
+    },
+    "_kw_endcellheader": {
+      "type": "PATTERN",
+      "value": "[eE][nN][dD][cC][eE][lL][lL][hH][eE][aA][dD][eE][rR]"
+    },
+    "_kw_sidebar": {
+      "type": "PATTERN",
+      "value": "[sS][iI][dD][eE][bB][aA][rR]"
+    },
+    "_kw_endsidebar": {
+      "type": "PATTERN",
+      "value": "[eE][nN][dD][sS][iI][dD][eE][bB][aA][rR]"
+    },
+    "_kw_columnaxes": {
+      "type": "PATTERN",
+      "value": "[cC][oO][lL][uU][mM][nN][aA][xX][eE][sS]"
+    },
+    "_kw_endcolumnaxes": {
+      "type": "PATTERN",
+      "value": "[eE][nN][dD][cC][oO][lL][uU][mM][nN][aA][xX][eE][sS]"
+    },
+    "_kw_rowaxes": {
+      "type": "PATTERN",
+      "value": "[rR][oO][wW][aA][xX][eE][sS]"
+    },
+    "_kw_endrowaxes": {
+      "type": "PATTERN",
+      "value": "[eE][nN][dD][rR][oO][wW][aA][xX][eE][sS]"
+    },
+    "_kw_innermargin": {
+      "type": "PATTERN",
+      "value": "[iI][nN][nN][eE][rR][mM][aA][rR][gG][iI][nN]"
+    },
+    "_kw_endinnermargin": {
+      "type": "PATTERN",
+      "value": "[eE][nN][dD][iI][nN][nN][eE][rR][mM][aA][rR][gG][iI][nN]"
+    },
     "_kw_tagset": {
       "type": "PATTERN",
       "value": "[tT][aA][gG][sS][eE][tT]"
@@ -769,7 +849,7 @@
     },
     "proc_statement_keyword": {
       "type": "PATTERN",
-      "value": "[vV][aA][rR]|[cC][lL][aA][sS][sS]|[fF][rR][eE][qQ]|[wW][eE][iI][gG][hH][tT]|[iI][dD]|[tT][yY][pP][eE][sS]|[wW][aA][yY][sS]|[nN][wW][aA][yY]|[eE][xX][aA][cC][tT]|[tT][eE][sS][tT]|[cC][lL][aA][sS][sS][lL][eE][vV]|[kK][eE][yY][lL][aA][bB][eE][lL]|[sS][uU][mM]|[pP][aA][gG][eE][bB][yY]|[iI][dD][lL][aA][bB][eE][lL]|[bB][aA][sS][eE]|[cC][oO][mM][pP][aA][rR][eE]|[wW][iI][tT][hH]|[dD][aA][tT][aA][rR][oO][wW]|[gG][eE][tT][nN][aA][mM][eE][sS]|[gG][uU][eE][sS][sS][iI][nN][gG][rR][oO][wW][sS]|[sS][hH][eE][eE][tT]|[rR][aA][nN][gG][eE]|[pP][uU][tT][nN][aA][mM][eE][sS]|[lL][iI][bB]|[kK][iI][lL][lL]|[nN][oO][lL][iI][sS][tT]|[cC][hH][aA][nN][gG][eE]|[rR][eE][pP][aA][iI][rR]|[sS][aA][vV][eE]|[cC][oO][nN][tT][eE][nN][tT][sS]|[fF][oO][rR][cC][eE]|[gG][eE][tT][sS][oO][rR][tT]|[eE][xX][cC][lL][uU][dD][eE]|[hH][iI][sS][tT][oO][gG][rR][aA][mM]|[pP][rR][oO][bB][pP][lL][oO][tT]|[qQ][qQ][pP][lL][oO][tT]|[cC][dD][fF][pP][lL][oO][tT]|[iI][nN][sS][eE][tT]|[pP][aA][iI][rR][eE][dD]|[tT][iI][mM][eE]|[sS][tT][rR][aA][tT][aA]|[aA][dD][dD]|[rR][eE][sS][tT][rR][iI][cC][tT]|[pP][lL][oO][tT]|[pP][lL][oO][tT]2|[bB][uU][bB][bB][lL][eE]|[bB][uU][bB][bB][lL][eE]2|[vV][bB][aA][rR]3[dD]|[hH][bB][aA][rR]3[dD]|[bB][lL][oO][cC][kK]|[pP][iI][eE]|[pP][iI][eE]3[dD]|[dD][oO][nN][uU][tT]|[sS][tT][aA][rR]|[cC][hH][oO][rR][oO]|[pP][rR][iI][sS][mM]|[sS][uU][rR][fF][aA][cC][eE]|[aA][rR][eE][aA]|[gG][rR][iI][dD]|[dD][iI][aA][lL]|[sS][pP][eE][eE][dD][oO][mM][eE][tT][eE][rR]|[hH][bB][uU][lL][lL][eE][tT]|[vV][bB][uU][lL][lL][eE][tT]|[hH][sS][lL][iI][dD][eE][rR]|[vV][sS][lL][iI][dD][eE][rR]|[hH][tT][rR][aA][fF][fF][iI][cC][lL][iI][gG][hH][tT]|[vV][tT][rR][aA][fF][fF][iI][cC][lL][iI][gG][hH][tT]|[rR][eE][pP][lL][aA][yY]|[tT][rR][eE][pP][lL][aA][yY]|[tT][eE][mM][pP][lL][aA][tT][eE]|[iI][gG][oO][uU][tT]|[gG][oO][uU][tT]|[cC][cC]|[tT][cC]|[cC][dD][eE][fF]|[tT][dD][eE][fF]|[cC][dD][eE][lL][eE][tT][eE]|[tT][dD][eE][lL][eE][tT][eE]|[cC][cC][oO][pP][yY]|[tT][cC][oO][pP][yY]|[pP][rR][eE][vV][iI][eE][wW]|[bB][yY][lL][iI][nN][eE]|[sS][cC][aA][tT][tT][eE][rR]|[sS][eE][rR][iI][eE][sS]|[vV][bB][aA][rR]|[hH][bB][aA][rR]|[dD][eE][nN][sS][iI][tT][yY]|[bB][oO][xX][pP][lL][oO][tT]|[rR][eE][gG]|[bB][aA][nN][dD]|[nN][eE][eE][dD][lL][eE]|[rR][eE][fF][lL][iI][nN][eE]|[xX][aA][xX][iI][sS]|[yY][aA][xX][iI][sS]|[kK][eE][yY][lL][eE][gG][eE][nN][dD]|[sS][tT][eE][pP]|[hH][bB][oO][xX]|[vV][bB][oO][xX]|[dD][oO][tT]|[hH][iI][gG][hH][lL][oO][wW]|[dD][rR][oO][pP][lL][iI][nN][eE]|[tT][eE][xX][tT]|[eE][lL][lL][iI][pP][sS][eE]|[lL][oO][eE][sS][sS]|[pP][bB][sS][pP][lL][iI][nN][eE]|[pP][aA][nN][eE][lL][bB][yY]|[cC][oO][lL][aA][xX][iI][sS]|[rR][oO][wW][aA][xX][iI][sS]|[sS][eE][rR][iI][eE][sS][pP][lL][oO][tT]|[sS][cC][aA][tT][tT][eE][rR][pP][lL][oO][tT]|[sS][cC][aA][tT][tT][eE][rR][pP][lL][oO][tT][mM][aA][tT][rR][iI][xX]|[bB][aA][rR][cC][hH][aA][rR][tT]|[pP][iI][eE][cC][hH][aA][rR][tT]|[rR][eE][fF][eE][rR][eE][nN][cC][eE][lL][iI][nN][eE]|[mM][oO][dD][eE][lL][bB][aA][nN][dD]|[sS][tT][eE][pP][pP][lL][oO][tT]|[sS][tT][eE][pP][lL][eE][tT]|[bB][eE][gG][iI][nN][gG][rR][aA][pP][hH]|[eE][nN][dD][gG][rR][aA][pP][hH]|[lL][aA][yY][oO][uU][tT]|[eE][nN][dD][lL][aA][yY][oO][uU][tT]|[eE][nN][tT][rR][yY]|[eE][nN][tT][rR][yY][tT][iI][tT][lL][eE]|[eE][nN][tT][rR][yY][fF][oO][oO][tT][nN][oO][tT][eE]|[dD][iI][sS][cC][rR][eE][tT][eE][lL][eE][gG][eE][nN][dD]|[cC][oO][nN][tT][iI][nN][uU][oO][uU][sS][lL][eE][gG][eE][nN][dD]|[mM][eE][rR][gG][eE][dD][lL][eE][gG][eE][nN][dD]|[dD][yY][nN][aA][mM][iI][cC]|[mM][vV][aA][rR]|[nN][mM][vV][aA][rR]|[mM][eE][aA][nN][sS]|[lL][sS][mM][eE][aA][nN][sS]|[uU][nN][iI][tT][sS]|[rR][aA][nN][kK][sS]|[sS][lL][iI][cC][eE]|[cC][oO][nN][tT][rR][aA][sS][tT]|[eE][sS][tT][iI][mM][aA][tT][eE]|[rR][aA][nN][dD][oO][mM]|[rR][eE][pP][eE][aA][tT][eE][dD]|[aA][bB][sS][oO][rR][bB]|[pP][aA][rR][mM][sS]|[pP][rR][iI][oO][rR]|[bB][aA][yY][eE][sS]|[eE][fF][fF][eE][cC][tT]|[sS][tT][oO][rR][eE]|[sS][cC][oO][rR][eE]|[cC][oO][dD][eE]|[nN][oO][pP][rR][iI][nN][tT]|[dD][iI][rR][eE][cC][tT][oO][rR][yY]|[dD][eE][tT][aA][iI][lL][sS]|[sS][hH][oO][rR][tT]|[oO][uU][tT][nN][oO][eE][qQ][uU][aA][lL]|[oO][uU][tT][bB][aA][sS][eE]|[oO][uU][tT][cC][oO][mM][pP]|[oO][uU][tT][dD][iI][fF]|[oO][uU][tT][pP][eE][rR][cC][eE][nN][tT]|[lL][iI][sS][tT][aA][lL][lL]"
+      "value": "[vV][aA][rR]|[cC][lL][aA][sS][sS]|[fF][rR][eE][qQ]|[wW][eE][iI][gG][hH][tT]|[iI][dD]|[tT][yY][pP][eE][sS]|[wW][aA][yY][sS]|[nN][wW][aA][yY]|[eE][xX][aA][cC][tT]|[tT][eE][sS][tT]|[cC][lL][aA][sS][sS][lL][eE][vV]|[kK][eE][yY][lL][aA][bB][eE][lL]|[sS][uU][mM]|[pP][aA][gG][eE][bB][yY]|[iI][dD][lL][aA][bB][eE][lL]|[bB][aA][sS][eE]|[cC][oO][mM][pP][aA][rR][eE]|[wW][iI][tT][hH]|[dD][aA][tT][aA][rR][oO][wW]|[gG][eE][tT][nN][aA][mM][eE][sS]|[gG][uU][eE][sS][sS][iI][nN][gG][rR][oO][wW][sS]|[sS][hH][eE][eE][tT]|[rR][aA][nN][gG][eE]|[pP][uU][tT][nN][aA][mM][eE][sS]|[lL][iI][bB]|[kK][iI][lL][lL]|[nN][oO][lL][iI][sS][tT]|[cC][hH][aA][nN][gG][eE]|[rR][eE][pP][aA][iI][rR]|[sS][aA][vV][eE]|[cC][oO][nN][tT][eE][nN][tT][sS]|[fF][oO][rR][cC][eE]|[gG][eE][tT][sS][oO][rR][tT]|[eE][xX][cC][lL][uU][dD][eE]|[hH][iI][sS][tT][oO][gG][rR][aA][mM]|[pP][rR][oO][bB][pP][lL][oO][tT]|[qQ][qQ][pP][lL][oO][tT]|[cC][dD][fF][pP][lL][oO][tT]|[iI][nN][sS][eE][tT]|[pP][aA][iI][rR][eE][dD]|[tT][iI][mM][eE]|[sS][tT][rR][aA][tT][aA]|[aA][dD][dD]|[rR][eE][sS][tT][rR][iI][cC][tT]|[pP][lL][oO][tT]|[pP][lL][oO][tT]2|[bB][uU][bB][bB][lL][eE]|[bB][uU][bB][bB][lL][eE]2|[vV][bB][aA][rR]3[dD]|[hH][bB][aA][rR]3[dD]|[bB][lL][oO][cC][kK]|[pP][iI][eE]|[pP][iI][eE]3[dD]|[dD][oO][nN][uU][tT]|[sS][tT][aA][rR]|[cC][hH][oO][rR][oO]|[pP][rR][iI][sS][mM]|[sS][uU][rR][fF][aA][cC][eE]|[aA][rR][eE][aA]|[gG][rR][iI][dD]|[dD][iI][aA][lL]|[sS][pP][eE][eE][dD][oO][mM][eE][tT][eE][rR]|[hH][bB][uU][lL][lL][eE][tT]|[vV][bB][uU][lL][lL][eE][tT]|[hH][sS][lL][iI][dD][eE][rR]|[vV][sS][lL][iI][dD][eE][rR]|[hH][tT][rR][aA][fF][fF][iI][cC][lL][iI][gG][hH][tT]|[vV][tT][rR][aA][fF][fF][iI][cC][lL][iI][gG][hH][tT]|[rR][eE][pP][lL][aA][yY]|[tT][rR][eE][pP][lL][aA][yY]|[tT][eE][mM][pP][lL][aA][tT][eE]|[iI][gG][oO][uU][tT]|[gG][oO][uU][tT]|[cC][cC]|[tT][cC]|[cC][dD][eE][fF]|[tT][dD][eE][fF]|[cC][dD][eE][lL][eE][tT][eE]|[tT][dD][eE][lL][eE][tT][eE]|[cC][cC][oO][pP][yY]|[tT][cC][oO][pP][yY]|[pP][rR][eE][vV][iI][eE][wW]|[bB][yY][lL][iI][nN][eE]|[sS][cC][aA][tT][tT][eE][rR]|[sS][eE][rR][iI][eE][sS]|[vV][bB][aA][rR]|[hH][bB][aA][rR]|[dD][eE][nN][sS][iI][tT][yY]|[bB][oO][xX][pP][lL][oO][tT]|[rR][eE][gG]|[bB][aA][nN][dD]|[nN][eE][eE][dD][lL][eE]|[rR][eE][fF][lL][iI][nN][eE]|[xX][aA][xX][iI][sS]|[yY][aA][xX][iI][sS]|[kK][eE][yY][lL][eE][gG][eE][nN][dD]|[sS][tT][eE][pP]|[hH][bB][oO][xX]|[vV][bB][oO][xX]|[dD][oO][tT]|[hH][iI][gG][hH][lL][oO][wW]|[dD][rR][oO][pP][lL][iI][nN][eE]|[tT][eE][xX][tT]|[eE][lL][lL][iI][pP][sS][eE]|[lL][oO][eE][sS][sS]|[pP][bB][sS][pP][lL][iI][nN][eE]|[pP][aA][nN][eE][lL][bB][yY]|[cC][oO][lL][aA][xX][iI][sS]|[rR][oO][wW][aA][xX][iI][sS]|[sS][eE][rR][iI][eE][sS][pP][lL][oO][tT]|[sS][cC][aA][tT][tT][eE][rR][pP][lL][oO][tT]|[sS][cC][aA][tT][tT][eE][rR][pP][lL][oO][tT][mM][aA][tT][rR][iI][xX]|[bB][aA][rR][cC][hH][aA][rR][tT]|[pP][iI][eE][cC][hH][aA][rR][tT]|[rR][eE][fF][eE][rR][eE][nN][cC][eE][lL][iI][nN][eE]|[mM][oO][dD][eE][lL][bB][aA][nN][dD]|[sS][tT][eE][pP][pP][lL][oO][tT]|[sS][tT][eE][pP][lL][eE][tT]|[eE][nN][tT][rR][yY]|[eE][nN][tT][rR][yY][tT][iI][tT][lL][eE]|[eE][nN][tT][rR][yY][fF][oO][oO][tT][nN][oO][tT][eE]|[dD][iI][sS][cC][rR][eE][tT][eE][lL][eE][gG][eE][nN][dD]|[cC][oO][nN][tT][iI][nN][uU][oO][uU][sS][lL][eE][gG][eE][nN][dD]|[mM][eE][rR][gG][eE][dD][lL][eE][gG][eE][nN][dD]|[dD][yY][nN][aA][mM][iI][cC]|[mM][vV][aA][rR]|[nN][mM][vV][aA][rR]|[sS][tT][yY][lL][eE][aA][tT][tT][rR][sS]|[hH][eE][aA][tT][mM][aA][pP]|[hH][eE][aA][tT][mM][aA][pP][pP][aA][rR][mM]|[pP][oO][lL][yY][gG][oO][nN]|[wW][aA][tT][eE][rR][fF][aA][lL][lL]|[vV][bB][aA][rR][bB][aA][sS][iI][cC]|[hH][bB][aA][rR][bB][aA][sS][iI][cC]|[vV][bB][aA][rR][pP][aA][rR][mM]|[hH][bB][aA][rR][pP][aA][rR][mM]|[vV][lL][iI][nN][eE]|[hH][lL][iI][nN][eE]|[xX][aA][xX][iI][sS][tT][aA][bB][lL][eE]|[yY][aA][xX][iI][sS][tT][aA][bB][lL][eE]|[aA][xX][iI][sS][tT][aA][bB][lL][eE]|[gG][rR][aA][dD][lL][eE][gG][eE][nN][dD]|[tT][eE][xX][tT][pP][lL][oO][tT]|[vV][eE][cC][tT][oO][rR]|[sS][pP][lL][iI][nN][eE]|[cC][hH][oO][rR][oO][mM][aA][pP]|[oO][pP][eE][nN][sS][tT][rR][eE][eE][tT][mM][aA][pP]|[eE][sS][rR][iI][mM][aA][pP]|[sS][cC][aA][tT][tT][eE][rR][mM][aA][pP]|[sS][eE][rR][iI][eE][sS][mM][aA][pP]|[tT][eE][xX][tT][mM][aA][pP]|[bB][uU][bB][bB][lL][eE][mM][aA][pP]|[fF][rR][iI][nN][gG][eE]|[hH][eE][xX][bB][iI][nN][sS]|[bB][lL][oO][cC][kK][pP][lL][oO][tT]|[bB][aA][rR][cC][hH][aA][rR][tT][pP][aA][rR][mM]|[bB][oO][xX][pP][lL][oO][tT][pP][aA][rR][mM]|[cC][oO][nN][tT][oO][uU][rR][pP][lL][oO][tT][pP][aA][rR][mM]|[sS][uU][rR][fF][aA][cC][eE][pP][lL][oO][tT][pP][aA][rR][mM]|[lL][iI][nN][eE][cC][hH][aA][rR][tT]|[lL][iI][nN][eE][pP][aA][rR][mM]|[fF][rR][iI][nN][gG][eE][pP][lL][oO][tT]|[lL][oO][eE][sS][sS][pP][lL][oO][tT]|[pP][bB][sS][pP][lL][iI][nN][eE][pP][lL][oO][tT]|[rR][eE][gG][rR][eE][sS][sS][iI][oO][nN][pP][lL][oO][tT]|[vV][eE][cC][tT][oO][rR][pP][lL][oO][tT]|[dD][iI][sS][cC][rR][eE][tT][eE][aA][tT][tT][rR][vV][aA][rR]|[rR][aA][nN][gG][eE][aA][tT][tT][rR][vV][aA][rR]|[dD][aA][tT][tT][rR][vV][aA][rR]|[cC][oO][mM][pP][aA][rR][eE]|[mM][aA][tT][rR][iI][xX]|[eE][nN][tT][rR][yY][hH][aA][lL][iI][gG][nN]|[cC][oO][lL][uU][mM][nN][aA][xX][iI][sS]|[cC][oO][lL][uU][mM][nN][hH][eE][aA][dD][eE][rR][sS]|[rR][oO][wW][hH][eE][aA][dD][eE][rR][sS]|[xX]2[aA][xX][iI][sS]|[yY]2[aA][xX][iI][sS]|[cC][oO][lL]2[aA][xX][iI][sS]|[rR][oO][wW]2[aA][xX][iI][sS]|[sS][pP][lL][iI][tT][cC][hH][aA][rR]|[mM][eE][aA][nN][sS]|[lL][sS][mM][eE][aA][nN][sS]|[uU][nN][iI][tT][sS]|[rR][aA][nN][kK][sS]|[sS][lL][iI][cC][eE]|[cC][oO][nN][tT][rR][aA][sS][tT]|[eE][sS][tT][iI][mM][aA][tT][eE]|[rR][aA][nN][dD][oO][mM]|[rR][eE][pP][eE][aA][tT][eE][dD]|[aA][bB][sS][oO][rR][bB]|[pP][aA][rR][mM][sS]|[pP][rR][iI][oO][rR]|[bB][aA][yY][eE][sS]|[eE][fF][fF][eE][cC][tT]|[sS][tT][oO][rR][eE]|[sS][cC][oO][rR][eE]|[cC][oO][dD][eE]|[nN][oO][pP][rR][iI][nN][tT]|[dD][iI][rR][eE][cC][tT][oO][rR][yY]|[dD][eE][tT][aA][iI][lL][sS]|[sS][hH][oO][rR][tT]|[oO][uU][tT][nN][oO][eE][qQ][uU][aA][lL]|[oO][uU][tT][bB][aA][sS][eE]|[oO][uU][tT][cC][oO][mM][pP]|[oO][uU][tT][dD][iI][fF]|[oO][uU][tT][pP][eE][rR][cC][eE][nN][tT]|[lL][iI][sS][tT][aA][lL][lL]"
     },
     "_comp_word_op": {
       "type": "PATTERN",
@@ -13233,6 +13313,10 @@
               {
                 "type": "SYMBOL",
                 "name": "_kw_case"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_kw_layout"
               }
             ]
           },
@@ -15495,6 +15579,508 @@
         }
       ]
     },
+    "gtl_begingraph_block": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_kw_begingraph"
+          },
+          "named": false,
+          "value": "begingraph"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_proc_stmt_atom"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_gtl_item"
+          }
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_kw_endgraph"
+          },
+          "named": false,
+          "value": "endgraph"
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        }
+      ]
+    },
+    "gtl_layout_block": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_kw_layout"
+          },
+          "named": false,
+          "value": "layout"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_proc_stmt_atom"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_gtl_item"
+          }
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_kw_endlayout"
+          },
+          "named": false,
+          "value": "endlayout"
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        }
+      ]
+    },
+    "gtl_attrmap_block": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_kw_discreteattrmap"
+              },
+              "named": false,
+              "value": "discreteattrmap"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_proc_stmt_atom"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_gtl_item"
+              }
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_kw_enddiscreteattrmap"
+              },
+              "named": false,
+              "value": "enddiscreteattrmap"
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_kw_rangeattrmap"
+              },
+              "named": false,
+              "value": "rangeattrmap"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_proc_stmt_atom"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_gtl_item"
+              }
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_kw_endrangeattrmap"
+              },
+              "named": false,
+              "value": "endrangeattrmap"
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            }
+          ]
+        }
+      ]
+    },
+    "gtl_container_block": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_kw_cell"
+              },
+              "named": false,
+              "value": "cell"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_proc_stmt_atom"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_gtl_item"
+              }
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_kw_endcell"
+              },
+              "named": false,
+              "value": "endcell"
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_kw_cellheader"
+              },
+              "named": false,
+              "value": "cellheader"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_proc_stmt_atom"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_gtl_item"
+              }
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_kw_endcellheader"
+              },
+              "named": false,
+              "value": "endcellheader"
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_kw_sidebar"
+              },
+              "named": false,
+              "value": "sidebar"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_proc_stmt_atom"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_gtl_item"
+              }
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_kw_endsidebar"
+              },
+              "named": false,
+              "value": "endsidebar"
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_kw_columnaxes"
+              },
+              "named": false,
+              "value": "columnaxes"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_proc_stmt_atom"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_gtl_item"
+              }
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_kw_endcolumnaxes"
+              },
+              "named": false,
+              "value": "endcolumnaxes"
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_kw_rowaxes"
+              },
+              "named": false,
+              "value": "rowaxes"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_proc_stmt_atom"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_gtl_item"
+              }
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_kw_endrowaxes"
+              },
+              "named": false,
+              "value": "endrowaxes"
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_kw_innermargin"
+              },
+              "named": false,
+              "value": "innermargin"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_proc_stmt_atom"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_gtl_item"
+              }
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_kw_endinnermargin"
+              },
+              "named": false,
+              "value": "endinnermargin"
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            }
+          ]
+        }
+      ]
+    },
+    "_gtl_item": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "gtl_begingraph_block"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "gtl_layout_block"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "gtl_attrmap_block"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "gtl_container_block"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "proc_statement"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_inline_macro_stmt"
+          },
+          "named": true,
+          "value": "macro_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "line_comment"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "bare_statement"
+        }
+      ]
+    },
     "gtl_define_block": {
       "type": "PREC",
       "value": 1,
@@ -15543,30 +16129,8 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "proc_statement"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_inline_macro_stmt"
-                  },
-                  "named": true,
-                  "value": "macro_statement"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "line_comment"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "bare_statement"
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_gtl_item"
             }
           },
           {

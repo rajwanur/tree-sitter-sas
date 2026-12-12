@@ -1888,6 +1888,363 @@
     }
   },
   {
+    "type": "gtl_attrmap_block",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "bare_statement",
+          "named": true
+        },
+        {
+          "type": "catalog_path",
+          "named": true
+        },
+        {
+          "type": "date_literal",
+          "named": true
+        },
+        {
+          "type": "datetime_literal",
+          "named": true
+        },
+        {
+          "type": "document_path",
+          "named": true
+        },
+        {
+          "type": "dotted_identifier",
+          "named": true
+        },
+        {
+          "type": "format_specifier",
+          "named": true
+        },
+        {
+          "type": "gtl_attrmap_block",
+          "named": true
+        },
+        {
+          "type": "gtl_begingraph_block",
+          "named": true
+        },
+        {
+          "type": "gtl_container_block",
+          "named": true
+        },
+        {
+          "type": "gtl_layout_block",
+          "named": true
+        },
+        {
+          "type": "hex_literal",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "line_comment",
+          "named": true
+        },
+        {
+          "type": "macro_compound_name",
+          "named": true
+        },
+        {
+          "type": "macro_function_call",
+          "named": true
+        },
+        {
+          "type": "macro_quoting_function",
+          "named": true
+        },
+        {
+          "type": "macro_statement",
+          "named": true
+        },
+        {
+          "type": "macro_variable_reference",
+          "named": true
+        },
+        {
+          "type": "missing_value",
+          "named": true
+        },
+        {
+          "type": "name_literal",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "prefix_list",
+          "named": true
+        },
+        {
+          "type": "proc_statement",
+          "named": true
+        },
+        {
+          "type": "quoted_string",
+          "named": true
+        },
+        {
+          "type": "time_literal",
+          "named": true
+        },
+        {
+          "type": "var_range",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "gtl_begingraph_block",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "bare_statement",
+          "named": true
+        },
+        {
+          "type": "catalog_path",
+          "named": true
+        },
+        {
+          "type": "date_literal",
+          "named": true
+        },
+        {
+          "type": "datetime_literal",
+          "named": true
+        },
+        {
+          "type": "document_path",
+          "named": true
+        },
+        {
+          "type": "dotted_identifier",
+          "named": true
+        },
+        {
+          "type": "format_specifier",
+          "named": true
+        },
+        {
+          "type": "gtl_attrmap_block",
+          "named": true
+        },
+        {
+          "type": "gtl_begingraph_block",
+          "named": true
+        },
+        {
+          "type": "gtl_container_block",
+          "named": true
+        },
+        {
+          "type": "gtl_layout_block",
+          "named": true
+        },
+        {
+          "type": "hex_literal",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "line_comment",
+          "named": true
+        },
+        {
+          "type": "macro_compound_name",
+          "named": true
+        },
+        {
+          "type": "macro_function_call",
+          "named": true
+        },
+        {
+          "type": "macro_quoting_function",
+          "named": true
+        },
+        {
+          "type": "macro_statement",
+          "named": true
+        },
+        {
+          "type": "macro_variable_reference",
+          "named": true
+        },
+        {
+          "type": "missing_value",
+          "named": true
+        },
+        {
+          "type": "name_literal",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "prefix_list",
+          "named": true
+        },
+        {
+          "type": "proc_statement",
+          "named": true
+        },
+        {
+          "type": "quoted_string",
+          "named": true
+        },
+        {
+          "type": "time_literal",
+          "named": true
+        },
+        {
+          "type": "var_range",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "gtl_container_block",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "bare_statement",
+          "named": true
+        },
+        {
+          "type": "catalog_path",
+          "named": true
+        },
+        {
+          "type": "date_literal",
+          "named": true
+        },
+        {
+          "type": "datetime_literal",
+          "named": true
+        },
+        {
+          "type": "document_path",
+          "named": true
+        },
+        {
+          "type": "dotted_identifier",
+          "named": true
+        },
+        {
+          "type": "format_specifier",
+          "named": true
+        },
+        {
+          "type": "gtl_attrmap_block",
+          "named": true
+        },
+        {
+          "type": "gtl_begingraph_block",
+          "named": true
+        },
+        {
+          "type": "gtl_container_block",
+          "named": true
+        },
+        {
+          "type": "gtl_layout_block",
+          "named": true
+        },
+        {
+          "type": "hex_literal",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "line_comment",
+          "named": true
+        },
+        {
+          "type": "macro_compound_name",
+          "named": true
+        },
+        {
+          "type": "macro_function_call",
+          "named": true
+        },
+        {
+          "type": "macro_quoting_function",
+          "named": true
+        },
+        {
+          "type": "macro_statement",
+          "named": true
+        },
+        {
+          "type": "macro_variable_reference",
+          "named": true
+        },
+        {
+          "type": "missing_value",
+          "named": true
+        },
+        {
+          "type": "name_literal",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "prefix_list",
+          "named": true
+        },
+        {
+          "type": "proc_statement",
+          "named": true
+        },
+        {
+          "type": "quoted_string",
+          "named": true
+        },
+        {
+          "type": "time_literal",
+          "named": true
+        },
+        {
+          "type": "var_range",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "gtl_define_block",
     "named": true,
     "fields": {
@@ -1915,6 +2272,22 @@
           "named": true
         },
         {
+          "type": "gtl_attrmap_block",
+          "named": true
+        },
+        {
+          "type": "gtl_begingraph_block",
+          "named": true
+        },
+        {
+          "type": "gtl_container_block",
+          "named": true
+        },
+        {
+          "type": "gtl_layout_block",
+          "named": true
+        },
+        {
           "type": "line_comment",
           "named": true
         },
@@ -1924,6 +2297,125 @@
         },
         {
           "type": "proc_statement",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "gtl_layout_block",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "bare_statement",
+          "named": true
+        },
+        {
+          "type": "catalog_path",
+          "named": true
+        },
+        {
+          "type": "date_literal",
+          "named": true
+        },
+        {
+          "type": "datetime_literal",
+          "named": true
+        },
+        {
+          "type": "document_path",
+          "named": true
+        },
+        {
+          "type": "dotted_identifier",
+          "named": true
+        },
+        {
+          "type": "format_specifier",
+          "named": true
+        },
+        {
+          "type": "gtl_attrmap_block",
+          "named": true
+        },
+        {
+          "type": "gtl_begingraph_block",
+          "named": true
+        },
+        {
+          "type": "gtl_container_block",
+          "named": true
+        },
+        {
+          "type": "gtl_layout_block",
+          "named": true
+        },
+        {
+          "type": "hex_literal",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "line_comment",
+          "named": true
+        },
+        {
+          "type": "macro_compound_name",
+          "named": true
+        },
+        {
+          "type": "macro_function_call",
+          "named": true
+        },
+        {
+          "type": "macro_quoting_function",
+          "named": true
+        },
+        {
+          "type": "macro_statement",
+          "named": true
+        },
+        {
+          "type": "macro_variable_reference",
+          "named": true
+        },
+        {
+          "type": "missing_value",
+          "named": true
+        },
+        {
+          "type": "name_literal",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "prefix_list",
+          "named": true
+        },
+        {
+          "type": "proc_statement",
+          "named": true
+        },
+        {
+          "type": "quoted_string",
+          "named": true
+        },
+        {
+          "type": "time_literal",
+          "named": true
+        },
+        {
+          "type": "var_range",
           "named": true
         }
       ]
@@ -7095,6 +7587,10 @@
     "named": false
   },
   {
+    "type": "begingraph",
+    "named": false
+  },
+  {
     "type": "between",
     "named": false
   },
@@ -7136,7 +7632,19 @@
     "named": false
   },
   {
+    "type": "cell",
+    "named": false
+  },
+  {
+    "type": "cellheader",
+    "named": false
+  },
+  {
     "type": "column",
+    "named": false
+  },
+  {
+    "type": "columnaxes",
     "named": false
   },
   {
@@ -7232,6 +7740,10 @@
     "named": false
   },
   {
+    "type": "discreteattrmap",
+    "named": false
+  },
+  {
     "type": "display",
     "named": false
   },
@@ -7268,7 +7780,47 @@
     "named": false
   },
   {
+    "type": "endcell",
+    "named": false
+  },
+  {
+    "type": "endcellheader",
+    "named": false
+  },
+  {
+    "type": "endcolumnaxes",
+    "named": false
+  },
+  {
     "type": "endcomp",
+    "named": false
+  },
+  {
+    "type": "enddiscreteattrmap",
+    "named": false
+  },
+  {
+    "type": "endgraph",
+    "named": false
+  },
+  {
+    "type": "endinnermargin",
+    "named": false
+  },
+  {
+    "type": "endlayout",
+    "named": false
+  },
+  {
+    "type": "endrangeattrmap",
+    "named": false
+  },
+  {
+    "type": "endrowaxes",
+    "named": false
+  },
+  {
+    "type": "endsidebar",
     "named": false
   },
   {
@@ -7380,6 +7932,10 @@
     "named": false
   },
   {
+    "type": "innermargin",
+    "named": false
+  },
+  {
     "type": "input",
     "named": false
   },
@@ -7413,6 +7969,10 @@
   },
   {
     "type": "label",
+    "named": false
+  },
+  {
+    "type": "layout",
     "named": false
   },
   {
@@ -7593,6 +8153,10 @@
     "named": false
   },
   {
+    "type": "rangeattrmap",
+    "named": false
+  },
+  {
     "type": "rbreak",
     "named": false
   },
@@ -7617,6 +8181,10 @@
     "named": false
   },
   {
+    "type": "rowaxes",
+    "named": false
+  },
+  {
     "type": "run",
     "named": false
   },
@@ -7635,6 +8203,10 @@
   },
   {
     "type": "set",
+    "named": false
+  },
+  {
+    "type": "sidebar",
     "named": false
   },
   {
