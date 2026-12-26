@@ -60,7 +60,12 @@ const PROC_STATEMENT_KEYWORDS = [
   'histogram', 'probplot', 'qqplot', 'cdfplot', 'inset',
   'paired', 'time', 'strata', 'add', 'restrict',
   // Graphics & GTL (GPLOT/SGPLOT/SGPANEL/TEMPLATE)
-  'plot', 'plot2', 'symbol', 'axis', 'legend', 'note',
+  'plot', 'plot2',
+  'bubble', 'bubble2', 'vbar3d', 'hbar3d', 'block', 'pie', 'pie3d', 'donut', 'star',
+  'choro', 'prism', 'surface', 'area', 'grid',
+  'dial', 'speedometer', 'hbullet', 'vbullet', 'hslider', 'vslider', 'htrafficlight', 'vtrafficlight',
+  'replay', 'treplay', 'template', 'igout', 'gout', 'cc', 'tc', 'cdef', 'tdef',
+  'cdelete', 'tdelete', 'ccopy', 'tcopy', 'preview', 'byline',
   'scatter', 'series', 'vbar', 'hbar', 'density', 'boxplot', 'reg',
   'band', 'needle', 'refline', 'xaxis', 'yaxis', 'keylegend',
   'step', 'hbox', 'vbox', 'dot', 'highlow', 'dropline', 'text', 'ellipse',
@@ -123,6 +128,12 @@ function kw($, word) {
   const lower = word.toLowerCase();
   if (lower === 'title') return alias($._kw_title, 'title');
   if (lower === 'footnote') return alias($._kw_footnote, 'footnote');
+  if (lower === 'goptions') return alias($._kw_goptions, 'goptions');
+  if (lower === 'axis') return alias($._kw_axis, 'axis');
+  if (lower === 'legend') return alias($._kw_legend, 'legend');
+  if (lower === 'pattern') return alias($._kw_pattern, 'pattern');
+  if (lower === 'symbol') return alias($._kw_symbol, 'symbol');
+  if (lower === 'note') return alias($._kw_note, 'note');
   if (lower === '%include' || lower === '%inc') return alias($._kw_macro_include, '%include');
   if (MACRO_MAP.has(lower)) {
     return alias($[`_kw_${MACRO_MAP.get(lower)}`], lower);
@@ -197,6 +208,12 @@ function buildKeywordRules() {
   }
   out._kw_title = () => /[tT][iI][tT][lL][eE][0-9]*/;
   out._kw_footnote = () => /[fF][oO][oO][tT][nN][oO][tT][eE][0-9]*/;
+  out._kw_goptions = () => /[gG][oO][pP][tT][iI][oO][nN][sS]/;
+  out._kw_axis = () => /[aA][xX][iI][sS][0-9]*/;
+  out._kw_legend = () => /[lL][eE][gG][eE][nN][dD][0-9]*/;
+  out._kw_pattern = () => /[pP][aA][tT][tT][eE][rR][nN][0-9]*/;
+  out._kw_symbol = () => /[sS][yY][mM][bB][oO][lL][0-9]*/;
+  out._kw_note = () => /[nN][oO][tT][eE]/;
   out._kw_macro_include = () => /%[iI][nN][cC]([lL][uU][dD][eE])?/;
   return out;
 }
@@ -561,6 +578,12 @@ module.exports = grammar({
       $.attrib_statement,
       $.title_statement,
       $.footnote_statement,
+      $.goptions_statement,
+      $.axis_statement,
+      $.legend_statement,
+      $.pattern_statement,
+      $.symbol_statement,
+      $.note_statement,
       // Unified single-line PROC statements (MEANS/FREQ/TABULATE/PRINT/COMPARE/DATASETS/IMPORT/EXPORT/SGPLOT/GTL/etc.)
       $.proc_statement,
       // Macro statements & comments inside PROC bodies
@@ -592,6 +615,12 @@ module.exports = grammar({
       $.proc_step,
       $.libname_statement,
       $.filename_statement,
+      $.goptions_statement,
+      $.axis_statement,
+      $.legend_statement,
+      $.pattern_statement,
+      $.symbol_statement,
+      $.note_statement,
       $.x_statement,
       alias($._step_macro_statement, $.macro_statement),
       $._base_statement,
@@ -2386,6 +2415,12 @@ module.exports = grammar({
       $.footnote_statement,
       $.ods_statement,
       $.dm_statement,
+      $.goptions_statement,
+      $.axis_statement,
+      $.legend_statement,
+      $.pattern_statement,
+      $.symbol_statement,
+      $.note_statement,
       $.x_statement,
     ),
 
@@ -2463,6 +2498,43 @@ module.exports = grammar({
       kw($, 'footnote'),
       $._title_body,
     )),
+
+    graph_option_key: $ => prec(1, $.identifier),
+
+    _graph_option: $ => prec(1, seq(
+      field('key', $.graph_option_key),
+      '=',
+      choice(
+        seq('(', repeat(choice($._option_atom, alias(choice($._kw_to, $._kw_by), $.identifier), '=', ',', '/', '-')), ')'),
+        $.quoted_string,
+        $.macro_variable_reference,
+        $.macro_function_call,
+        $.macro_quoting_function,
+        $.format_specifier,
+        $.dotted_identifier,
+        $.identifier,
+        $.number,
+        $.missing_value,
+      ),
+    )),
+
+    _graph_stmt_body: $ => seq(
+      repeat(choice(
+        $._graph_option,
+        $._option_atom,
+        '/',
+        ',',
+        '-',
+      )),
+      ';',
+    ),
+
+    goptions_statement: $ => prec(2, seq(kw($, 'goptions'), $._graph_stmt_body)),
+    axis_statement: $ => prec(2, seq(kw($, 'axis'), $._graph_stmt_body)),
+    legend_statement: $ => prec(2, seq(kw($, 'legend'), $._graph_stmt_body)),
+    pattern_statement: $ => prec(2, seq(kw($, 'pattern'), $._graph_stmt_body)),
+    symbol_statement: $ => prec(2, seq(kw($, 'symbol'), $._graph_stmt_body)),
+    note_statement: $ => prec(2, seq(kw($, 'note'), $._graph_stmt_body)),
 
     x_statement: $ => token(prec(1, /[xX][ \t]+('([^']|'')*'|"([^"]|"")*")\s*;/)),
 
