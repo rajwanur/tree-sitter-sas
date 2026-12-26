@@ -728,15 +728,9 @@ quit;
           name: (dotted_identifier
             base: (identifier)
             member: (identifier))
-          (proc_statement
-            keyword: (proc_statement_keyword))
-          (proc_statement
-            keyword: (proc_statement_keyword)
-            (identifier))
-          (proc_statement
-            keyword: (proc_statement_keyword))
-          (proc_statement
-            keyword: (proc_statement_keyword))))))
+          (gtl_begingraph_block
+            (gtl_layout_block
+              (identifier)))))))
   (proc_step
     (proc_generic_step
       name: (proc_name
