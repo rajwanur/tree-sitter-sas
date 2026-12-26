@@ -515,3 +515,82 @@ run;
           (proc_option_key
             (identifier))
           (identifier))))))
+
+================================================================================
+Interactive multi-RUN PROCs (GPLOT, GLM, CATALOG)
+================================================================================
+proc gplot data=sashelp.class;
+  plot weight*height=sex;
+run;
+  plot2 age*height;
+run;
+quit;
+
+proc glm data=sashelp.class;
+  class sex;
+  model weight = sex height;
+run;
+quit;
+
+proc catalog cat=work.formats;
+  contents;
+run;
+quit;
+--------------------------------------------------------------------------------
+
+(source_file
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      options: (proc_options
+        (proc_option
+          (proc_option_key
+            (identifier))
+          (dotted_identifier
+            base: (identifier)
+            member: (identifier))))
+      body: (proc_body
+        (proc_statement
+          keyword: (proc_statement_keyword)
+          (identifier)
+          (identifier)
+          (identifier)))
+      body: (proc_body
+        (proc_statement
+          keyword: (proc_statement_keyword)
+          (identifier)
+          (identifier)))))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      options: (proc_options
+        (proc_option
+          (proc_option_key
+            (identifier))
+          (dotted_identifier
+            base: (identifier)
+            member: (identifier))))
+      body: (proc_body
+        (proc_statement
+          keyword: (proc_statement_keyword)
+          (identifier))
+        (model_statement
+          (identifier)
+          (identifier)
+          (identifier)))))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      options: (proc_options
+        (proc_option
+          (proc_option_key
+            (identifier))
+          (dotted_identifier
+            base: (identifier)
+            member: (identifier))))
+      body: (proc_body
+        (proc_statement
+          keyword: (proc_statement_keyword))))))

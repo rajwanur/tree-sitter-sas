@@ -291,6 +291,8 @@ module.exports = grammar({
     _macro_builtin_func_name: $ => /%([qQ]?([sS][cC][aA][nN]|[sS][uU][bB][sS][tT][rR]|[uU][pP][cC][aA][sS][eE]|[lL][oO][wW][cC][aA][sS][eE]|[cC][mM][pP][rR][eE][sS]|[lL][eE][fF][tT]|[tT][rR][iI][mM])|[lL][eE][nN][gG][tT][hH]|[iI][nN][dD][eE][xX]|[sS][yY][mM][gG][eE][tT]|[sS][yY][mM][eE][xX][iI][sS][tT]|[sS][yY][sS][mM][aA][cC][eE][xX][iI][sS][tT]|[sS][yY][sS][gG][eE][tT]|[sS][uU][pP][eE][rR][qQ]|[dD][aA][tT][aA][tT][yY][pP]|[vV][eE][rR][iI][fF][yY])/,
     _macro_quote_func_name: $ => /%(([nN][rR])?([sS][tT][rR]|[bB]?[qQ][uU][oO][tT][eE])|[uU][nN][qQ][uU][oO][tT][eE])/,
 
+    _kw_interactive_proc: () => /([aA][rR][iI][mM][aA]|[aA][sS][tT][oO][rR][eE]|[cC][aA][sS]|[cC][aA][tT][aA][lL][oO][gG]|[dD][aA][tT][aA][sS][oO][uU][rR][cC][eE]|[dD][oO][cC][uU][mM][eE][nN][tT]|[dD][sS]2|[dD][tT][rR][eE][eE]|[fF][aA][cC][tT][eE][xX]|[fF][eE][dD][sS][qQ][lL]|[gG][bB][aA][rR][lL][iI][nN][eE]|[gG][cC][hH][aA][rR][tT]|[gG][kK][pP][iI]|[gG][lL][mM]|[gG][mM][aA][pP]|[gG][pP][lL][oO][tT]|[gG][rR][aA][dD][aA][rR]|[gG][rR][eE][pP][lL][aA][yY]|[gG][sS][lL][iI][dD][eE]|[gG][tT][iI][lL][eE]|[iI][mM][lL]|[mM][oO][dD][eE][lL]|[oO][pP][tT][mM][oO][dD][eE][lL]|[pP][mM]|[rR][eE][gG]|[sS][cC][oO][rR][eE][aA][cC][cC][eE][lL]|[tT][mM][oO][dD][eE][lL]|[tT][rR][aA][nN][tT][aA][bB])/,
+
     // Pure SAS identifier (no leading $ so length x $1 and input x $1-300 tokenize cleanly).
     identifier: $ => /[a-zA-Z_][a-zA-Z0-9_]*/,
 
@@ -393,6 +395,8 @@ module.exports = grammar({
 
     proc_step: $ => $.proc_generic_step,
 
+    _interactive_proc_name: $ => alias($._kw_interactive_proc, $.identifier),
+
     _proc_datasets_tail: $ => prec.right(seq(
       ';',
       repeat(seq(
@@ -402,6 +406,18 @@ module.exports = grammar({
         ';',
       )),
       optional(field('body', alias($._datasets_body, $.proc_body))),
+      optional(seq(kw($, 'quit'), optional(kw($, 'cancel')), ';')),
+    )),
+
+    _proc_interactive_tail: $ => prec.right(seq(
+      ';',
+      repeat(seq(
+        optional(field('body', $.proc_body)),
+        kw($, 'run'),
+        optional(kw($, 'cancel')),
+        ';',
+      )),
+      optional(field('body', $.proc_body)),
       optional(seq(kw($, 'quit'), optional(kw($, 'cancel')), ';')),
     )),
 
@@ -426,6 +442,13 @@ module.exports = grammar({
         field('name', alias($._kw_datasets, $.proc_name)),
         optional(field('options', $.proc_options)),
         $._proc_datasets_tail,
+      )),
+      // Interactive multi-RUN PROCs (GPLOT, GCHART, GLM, REG, CATALOG, IML, etc.)
+      prec.right(1, seq(
+        kw($, 'proc'),
+        field('name', alias($._interactive_proc_name, $.proc_name)),
+        optional(field('options', $.proc_options)),
+        $._proc_interactive_tail,
       )),
       // Standard PROC step: header ; [body] [run; [quit;] | quit;]
       prec.right(seq(
