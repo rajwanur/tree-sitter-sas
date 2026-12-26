@@ -4,7 +4,8 @@
 //   3. BLOCK_COMMENT - Nested /* ... */ block comments (SAS allows arbitrary nesting)
 //   4. FORMAT_SPECIFIER - Atomic SAS format/informat specifiers ($20., $char40., yymmdd10., dollar12.2, best.)
 //   5. MISSING_VALUE - SAS numeric missing values (. or .A-.Z or ._), boundary-checked against dotted names
-//   6. _ERROR_SENTINEL - Error-recovery detection sentinel (never referenced in grammar rules)
+//   6. EMBEDDED_CODE - Raw Python/Lua/R code inside PROC PYTHON/LUA/R submit; ... endsubmit; blocks
+//   7. _ERROR_SENTINEL - Error-recovery detection sentinel (never referenced in grammar rules)
 
 #include "tree_sitter/parser.h"
 #include "tree_sitter/alloc.h"
@@ -18,7 +19,8 @@ enum TokenType {
   BLOCK_COMMENT,     // externals[2] = $.block_comment
   FORMAT_SPECIFIER,  // externals[3] = $.format_specifier
   MISSING_VALUE,     // externals[4] = $.missing_value
-  _ERROR_SENTINEL,   // externals[5] = $._error_sentinel
+  EMBEDDED_CODE,     // externals[5] = $.embedded_code
+  _ERROR_SENTINEL,   // externals[6] = $._error_sentinel
 };
 
 typedef struct {
@@ -234,6 +236,72 @@ bool tree_sitter_sas_external_scanner_scan(void *payload, TSLexer *lexer, const 
       lexer->result_symbol = _CARDS4_BLOCK;
       return true;
     }
+  }
+
+  // -------------------------------------------------------------------------
+  // 1b. Embedded code blocks inside submit; ... endsubmit; (PROC PYTHON/LUA/R)
+  // -------------------------------------------------------------------------
+  if (!in_error_recovery && valid_symbols[EMBEDDED_CODE]) {
+    unsigned iterations = 0;
+    bool has_content = false;
+    bool prev_is_ident = false;
+
+    while (!lexer->eof(lexer) && iterations < MAX_ITERATIONS) {
+      iterations++;
+      int32_t c = lexer->lookahead;
+
+      if (!prev_is_ident && (c == 'e' || c == 'E')) {
+        lexer->mark_end(lexer);
+        static const char target[] = "endsubmit";
+        int idx = 0;
+        bool matched = true;
+        while (target[idx] != '\0' && !lexer->eof(lexer)) {
+          int32_t ch = lexer->lookahead;
+          int32_t lower = (ch >= 'A' && ch <= 'Z') ? (ch + 32) : ch;
+          if (lower != target[idx]) {
+            matched = false;
+            break;
+          }
+          lexer->advance(lexer, false);
+          iterations++;
+          idx++;
+        }
+        if (matched && target[idx] == '\0' && !is_ident_char(lexer->lookahead)) {
+          while (!lexer->eof(lexer) && (lexer->lookahead == ' ' || lexer->lookahead == '\t')) {
+            lexer->advance(lexer, false);
+            iterations++;
+          }
+          if (lexer->lookahead == ';') {
+            if (has_content) {
+              lexer->result_symbol = EMBEDDED_CODE;
+              return true;
+            }
+            return false;
+          }
+        }
+        has_content = true;
+        if (idx == 0) {
+          prev_is_ident = is_ident_char(lexer->lookahead);
+          lexer->advance(lexer, false);
+        } else {
+          prev_is_ident = true;
+        }
+        continue;
+      }
+
+      if (!is_any_ws(c)) {
+        has_content = true;
+      }
+      prev_is_ident = is_ident_char(c);
+      lexer->advance(lexer, false);
+    }
+
+    if (has_content) {
+      lexer->mark_end(lexer);
+      lexer->result_symbol = EMBEDDED_CODE;
+      return true;
+    }
+    return false;
   }
 
   // Nothing else can match if none of the remaining external tokens are valid.

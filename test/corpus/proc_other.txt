@@ -901,3 +901,269 @@ quit;
           (identifier)
           (identifier)
           (number))))))
+
+================================================================================
+ODS inside PROCs and PROC REPORT style override blocks
+================================================================================
+proc glimmix data=work.clin;
+  class trt;
+  model resp = trt / dist=binary;
+  ods output LSMeans=work.lsm;
+run;
+
+proc report data=sashelp.class nowd style(header)=[backgroundcolor=navy foreground=white] style(column)={fontsize=10pt};
+  column sex age;
+run;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      options: (proc_options
+        (proc_option
+          (proc_option_key
+            (identifier))
+          (dotted_identifier
+            base: (identifier)
+            member: (identifier))))
+      body: (proc_body
+        (proc_statement
+          keyword: (proc_statement_keyword)
+          (identifier))
+        (model_statement
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier))
+        (ods_statement
+          destination: (ods_destination
+            (identifier))
+          (ods_option
+            key: (ods_option_key
+              (identifier))
+            (dotted_identifier
+              base: (identifier)
+              member: (identifier)))))))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      options: (proc_options
+        (proc_option
+          (proc_option_key
+            (identifier))
+          (dotted_identifier
+            base: (identifier)
+            member: (identifier)))
+        (proc_option_flag
+          (proc_option_key
+            (identifier)))
+        (style_override_block
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier))
+        (style_override_block
+          (identifier)
+          (identifier)
+          (number)
+          (identifier)))
+      body: (proc_body
+        (report_column_statement
+          (identifier)
+          (identifier))))))
+
+================================================================================
+CAS, SAS/CONNECT RSUBMIT, embedded PYTHON/LUA/R, DS2, IML, OPTMODEL, and PROC CAS
+================================================================================
+cas mySession sessopts=(caslib=casuser);
+caslib _all_ assign;
+signon myremote;
+rsubmit;
+  proc print data=sashelp.class; run;
+endrsubmit;
+signoff myremote;
+
+proc python;
+  submit;
+import pandas as pd
+print(1 + 2)
+  endsubmit;
+run;
+
+proc lua;
+  submit;
+local x = 1 + 2
+  ENDSUBMIT;
+run;
+
+proc ds2;
+  data work.out (overwrite=yes);
+    dcl double total;
+    method init();
+      total = 0;
+    end;
+    method run();
+      set sashelp.class;
+      total = total + weight;
+    end;
+  enddata;
+run;
+quit;
+
+proc iml;
+  start myfunc(a);
+    return(a * 2);
+  finish;
+  x = {1 2, 3 4};
+quit;
+
+proc optmodel;
+  var x >= 0, y >= 0;
+  maximize obj = 3*x + 2*y;
+  con c1: x + y <= 10;
+  solve;
+quit;
+
+proc cas;
+  table.tableInfo / caslib="casuser";
+run;
+quit;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (global_statement
+    (cas_statement
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)))
+  (global_statement
+    (caslib_statement
+      (identifier)
+      (identifier)))
+  (global_statement
+    (signon_statement
+      (identifier)))
+  (global_statement
+    (rsubmit_block
+      (proc_step
+        (proc_generic_step
+          name: (proc_name
+            (identifier))
+          options: (proc_options
+            (proc_option
+              (proc_option_key
+                (identifier))
+              (dotted_identifier
+                base: (identifier)
+                member: (identifier))))))))
+  (global_statement
+    (signoff_statement
+      (identifier)))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      body: (proc_body
+        (submit_block
+          body: (embedded_code)))))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      body: (proc_body
+        (submit_block
+          body: (embedded_code)))))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name)
+      body: (proc_body
+        (ds2_block
+          (data_name
+            library: (identifier)
+            dataset: (identifier))
+          (data_set_option
+            (data_set_option_key
+              (identifier))
+            (identifier))
+          (ds2_dcl_statement
+            (identifier)
+            (identifier))
+          (ds2_block
+            name: (identifier)
+            (assignment_statement
+              target: (identifier)
+              value: (number)))
+          (ds2_block
+            name: (identifier)
+            (set_statement
+              (data_reference
+                (identifier)
+                (identifier)))
+            (assignment_statement
+              target: (identifier)
+              value: (binary_expression
+                left: (identifier)
+                right: (identifier))))))))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name)
+      body: (proc_body
+        (iml_module_block
+          (identifier)
+          (identifier)
+          (return_statement
+            (binary_expression
+              left: (identifier)
+              right: (number))))
+        (assignment_statement
+          target: (identifier)
+          value: (iml_matrix_literal
+            (number)
+            (number)
+            (number)
+            (number))))))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      body: (proc_body
+        (proc_statement
+          keyword: (proc_statement_keyword)
+          (identifier)
+          (number)
+          (identifier)
+          (number))
+        (proc_statement
+          keyword: (proc_statement_keyword)
+          (identifier)
+          (number)
+          (identifier)
+          (number)
+          (identifier))
+        (proc_statement
+          keyword: (proc_statement_keyword)
+          (prefix_list
+            (identifier))
+          (identifier)
+          (identifier)
+          (number))
+        (proc_statement
+          keyword: (proc_statement_keyword)))))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      body: (proc_body
+        (proc_statement
+          keyword: (proc_statement_keyword)
+          (identifier)
+          (identifier)
+          (quoted_string
+            (double_quoted_string)))))))

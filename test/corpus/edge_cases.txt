@@ -346,3 +346,54 @@ run;
       (identifier))
     (put_statement
       (identifier))))
+
+================================================================================
+Hash named args, CALL OF lists, and WHERE contains/sounds-like operators
+================================================================================
+data work.adv;
+  declare hash h(dataset: 'work.lu', ordered: 'y');
+  rc = h.definedata(all: 'yes');
+  call missing(of a1-a5);
+  where name ? 'Smith' and city =* 'Boston';
+run;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (data_step
+    name: (data_name
+      library: (identifier)
+      dataset: (identifier))
+    (hash_declaration_statement
+      name: (identifier)
+      (identifier)
+      (quoted_string
+        (single_quoted_string))
+      (identifier)
+      (quoted_string
+        (single_quoted_string)))
+    (assignment_statement
+      target: (identifier)
+      value: (method_call
+        object: (identifier)
+        method: (identifier)
+        (identifier)
+        (quoted_string
+          (single_quoted_string))))
+    (call_statement
+      name: (identifier)
+      (var_range
+        (identifier)
+        (identifier)))
+    (where_statement
+      (binary_expression
+        left: (binary_expression
+          left: (binary_expression
+            left: (identifier)
+            operator: (comparison_operator)
+            right: (quoted_string
+              (single_quoted_string)))
+          right: (identifier))
+        operator: (comparison_operator)
+        right: (quoted_string
+          (single_quoted_string))))))
