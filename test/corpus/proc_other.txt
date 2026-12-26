@@ -594,3 +594,164 @@ quit;
       body: (proc_body
         (proc_statement
           keyword: (proc_statement_keyword))))))
+
+================================================================================
+ODS destinations, tagsets, options, PROC TEMPLATE & PROC DOCUMENT
+================================================================================
+ods html5(id=main) file="out.html" style=htmlblue options(svg_mode="inline");
+ods tagsets.excelxp file="out.xml" options(sheet_name="Summary");
+ods _all_ close;
+
+proc template;
+  define style styles.custom;
+    parent = styles.htmlblue;
+    style header from header / foreground=navy fontweight=bold;
+  end;
+  define tagset tagsets.mytag;
+    define event table;
+      start:
+        put "<table>";
+    end;
+  end;
+  define table mytable;
+    column a b;
+    define a;
+      header = "Col A";
+    end;
+  end;
+  define statgraph work.mygraph;
+    begingraph;
+      layout overlay;
+      endlayout;
+    endgraph;
+  end;
+run;
+
+proc document name=work.mydoc(write);
+  replay \Print#1\Print#1;
+run;
+quit;
+--------------------------------------------------------------------------------
+
+(source_file
+  (global_statement
+    (ods_statement
+      destination: (ods_destination
+        (identifier))
+      (ods_option
+        key: (ods_option_key
+          (identifier))
+        (identifier))
+      (ods_option
+        key: (ods_option_key
+          (identifier))
+        (quoted_string
+          (double_quoted_string)))
+      (ods_option
+        key: (ods_option_key
+          (identifier))
+        (identifier))
+      (identifier)
+      (ods_option
+        key: (ods_option_key
+          (identifier))
+        (quoted_string
+          (double_quoted_string)))))
+  (global_statement
+    (ods_statement
+      destination: (ods_destination
+        (dotted_identifier
+          base: (identifier)
+          member: (identifier)))
+      (ods_option
+        key: (ods_option_key
+          (identifier))
+        (quoted_string
+          (double_quoted_string)))
+      (identifier)
+      (ods_option
+        key: (ods_option_key
+          (identifier))
+        (quoted_string
+          (double_quoted_string)))))
+  (global_statement
+    (ods_statement
+      destination: (ods_destination
+        (identifier))
+      (identifier)))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      body: (proc_body
+        (template_define_block
+          name: (dotted_identifier
+            base: (identifier)
+            member: (identifier))
+          (bare_statement
+            (identifier)
+            (identifier)
+            (identifier))
+          (proc_statement
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier))
+          (proc_statement))
+        (template_define_block
+          name: (dotted_identifier
+            base: (identifier)
+            member: (identifier))
+          (template_define_block
+            name: (identifier)
+            (bare_statement
+              (identifier)
+              (identifier)
+              (quoted_string
+                (double_quoted_string)))))
+        (template_define_block
+          name: (identifier)
+          (proc_statement
+            (identifier)
+            (identifier))
+          (proc_statement)
+          (template_define_block
+            name: (identifier)
+            (bare_statement
+              (identifier)
+              (quoted_string
+                (double_quoted_string)))))
+        (gtl_define_block
+          name: (dotted_identifier
+            base: (identifier)
+            member: (identifier))
+          (proc_statement
+            keyword: (proc_statement_keyword))
+          (proc_statement
+            keyword: (proc_statement_keyword)
+            (identifier))
+          (proc_statement
+            keyword: (proc_statement_keyword))
+          (proc_statement
+            keyword: (proc_statement_keyword))))))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      options: (proc_options
+        (proc_option
+          (proc_option_key
+            (identifier))
+          (dotted_identifier
+            base: (identifier)
+            member: (identifier))
+          (data_set_option
+            (data_set_option_key
+              (identifier)))))
+      body: (proc_body
+        (bare_statement
+          (identifier)
+          (document_path))))))

@@ -41,6 +41,7 @@ const KEYWORDS = [
   'copy', 'out',
   'function', 'subroutine', 'endsub', 'outargs',
   'datasets', 'model', 'statgraph',
+  'tagset', 'event', 'header', 'footer', 'crosstabs',
   'value', 'invalue', 'picture',
   // Operators & control flow
   'if', 'then', 'else', 'do', 'end',
@@ -548,6 +549,7 @@ module.exports = grammar({
       $.fcmp_subroutine_block,
       // PROC TEMPLATE / GTL
       $.gtl_define_block,
+      $.template_define_block,
       // PROC FORMAT
       $.format_value_statement,
       // Base SAS statements valid inside PROC bodies
@@ -1458,16 +1460,46 @@ module.exports = grammar({
       $._cards4_block,
     ),
 
+    ods_destination: $ => choice($.dotted_identifier, $.identifier),
+
+    ods_option_key: $ => prec(1, $.identifier),
+
+    _ods_option_val: $ => choice(
+      $.dotted_identifier,
+      $.identifier,
+      $.quoted_string,
+      $.macro_variable_reference,
+      $.number,
+      $.format_specifier,
+      seq('(', repeat($._ods_item), ')'),
+      seq('[', repeat($._ods_item), ']'),
+      seq('{', repeat($._ods_item), '}'),
+    ),
+
+    ods_option: $ => prec(1, seq(
+      field('key', $.ods_option_key),
+      '=',
+      $._ods_option_val,
+    )),
+
+    _ods_item: $ => choice(
+      $.ods_option,
+      $.dotted_identifier,
+      $.identifier,
+      $.quoted_string,
+      $.macro_variable_reference,
+      $.number,
+      $.format_specifier,
+      seq('(', repeat($._ods_item), ')'),
+      seq('[', repeat($._ods_item), ']'),
+      seq('{', repeat($._ods_item), '}'),
+      '/', '=', ',', '.', '*', '-', '+',
+    ),
+
     ods_statement: $ => seq(
       kw($, 'ods'),
-      $.identifier,
-      repeat(choice(
-        $.identifier,
-        $.quoted_string,
-        $.macro_variable_reference,
-        $.number,
-        '/', '(', ')', '[', ']', '{', '}', '=', ',', '.', '*', '-', '+',
-      )),
+      field('destination', $.ods_destination),
+      repeat($._ods_item),
       ';',
     ),
 
@@ -1510,10 +1542,12 @@ module.exports = grammar({
       ';',
     ),
 
+    document_path: $ => /\\[a-zA-Z0-9_#\\.-]+/,
+
     // Generic fallback for unrecognized statements (never starts with step/block terminators).
     bare_statement: $ => prec.dynamic(-10, prec(-2, seq(
       choice($.identifier, $.name_literal),
-      repeat(choice($.identifier, $.quoted_string, $.macro_variable_reference, $.number, $.format_specifier, '(', ')', '[', ']', '{', '}', '=', ',', '.', '/', ':')),
+      repeat(choice($.identifier, $.quoted_string, $.macro_variable_reference, $.number, $.format_specifier, $.document_path, '(', ')', '[', ']', '{', '}', '=', ',', '.', '/', ':')),
       ';',
     ))),
 
@@ -1874,6 +1908,7 @@ module.exports = grammar({
       $.macro_quoting_function,
       $.identifier,
       $.name_literal,
+      $.document_path,
       $.quoted_string,
       $.date_literal,
       $.time_literal,
@@ -2155,10 +2190,55 @@ module.exports = grammar({
     gtl_define_block: $ => prec(1, seq(
       kw($, 'define'),
       kw($, 'statgraph'),
+      field('name', choice($.dotted_identifier, $.identifier)),
+      ';',
+      repeat(choice(
+        $.proc_statement,
+        alias($._inline_macro_stmt, $.macro_statement),
+        $.line_comment,
+        $.bare_statement,
+      )),
+      kw($, 'end'),
+      ';',
+    )),
+
+    _template_nested_define: $ => prec(1, seq(
+      kw($, 'define'),
       field('name', $.identifier),
       ';',
       repeat(choice(
         $.proc_statement,
+        $.line_comment,
+        $.bare_statement,
+      )),
+      kw($, 'end'),
+      ';',
+    )),
+
+    template_define_block: $ => prec(1, seq(
+      kw($, 'define'),
+      field('kind', choice(
+        kw($, 'style'),
+        kw($, 'tagset'),
+        kw($, 'event'),
+        kw($, 'table'),
+        kw($, 'column'),
+        kw($, 'header'),
+        kw($, 'footer'),
+        kw($, 'crosstabs'),
+      )),
+      field('name', choice($.dotted_identifier, $.identifier)),
+      optional(seq('/', repeat($._proc_stmt_atom))),
+      ';',
+      repeat(choice(
+        $.template_define_block,
+        $.gtl_define_block,
+        alias($._template_nested_define, $.template_define_block),
+        alias(seq(kw($, 'style'), repeat($._proc_stmt_atom), ';'), $.proc_statement),
+        alias(seq(kw($, 'column'), repeat($._proc_stmt_atom), ';'), $.proc_statement),
+        $.proc_statement,
+        $.format_statement,
+        $.label_statement,
         alias($._inline_macro_stmt, $.macro_statement),
         $.line_comment,
         $.bare_statement,

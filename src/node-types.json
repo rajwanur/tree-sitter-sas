@@ -473,6 +473,10 @@
       "required": true,
       "types": [
         {
+          "type": "document_path",
+          "named": true
+        },
+        {
           "type": "format_specifier",
           "named": true
         },
@@ -1737,6 +1741,10 @@
         "required": true,
         "types": [
           {
+            "type": "dotted_identifier",
+            "named": true
+          },
+          {
             "type": "identifier",
             "named": true
           }
@@ -2853,6 +2861,10 @@
           "named": true
         },
         {
+          "type": "template_define_block",
+          "named": true
+        },
+        {
           "type": "x_statement",
           "named": true
         }
@@ -3163,6 +3175,10 @@
         },
         {
           "type": "statement",
+          "named": true
+        },
+        {
+          "type": "template_define_block",
           "named": true
         },
         {
@@ -3759,13 +3775,51 @@
     "fields": {}
   },
   {
-    "type": "ods_statement",
+    "type": "ods_destination",
     "named": true,
     "fields": {},
     "children": {
-      "multiple": true,
+      "multiple": false,
       "required": true,
       "types": [
+        {
+          "type": "dotted_identifier",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "ods_option",
+    "named": true,
+    "fields": {
+      "key": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "ods_option_key",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "dotted_identifier",
+          "named": true
+        },
+        {
+          "type": "format_specifier",
+          "named": true
+        },
         {
           "type": "identifier",
           "named": true
@@ -3776,6 +3830,75 @@
         },
         {
           "type": "number",
+          "named": true
+        },
+        {
+          "type": "ods_option",
+          "named": true
+        },
+        {
+          "type": "quoted_string",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "ods_option_key",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "ods_statement",
+    "named": true,
+    "fields": {
+      "destination": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "ods_destination",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "dotted_identifier",
+          "named": true
+        },
+        {
+          "type": "format_specifier",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "macro_variable_reference",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "ods_option",
           "named": true
         },
         {
@@ -4197,6 +4320,10 @@
           "named": true
         },
         {
+          "type": "template_define_block",
+          "named": true
+        },
+        {
           "type": "title_statement",
           "named": true
         },
@@ -4429,7 +4556,7 @@
     "fields": {
       "keyword": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "proc_statement_keyword",
@@ -4452,6 +4579,10 @@
         },
         {
           "type": "datetime_literal",
+          "named": true
+        },
+        {
+          "type": "document_path",
           "named": true
         },
         {
@@ -5812,6 +5943,178 @@
     }
   },
   {
+    "type": "template_define_block",
+    "named": true,
+    "fields": {
+      "kind": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "column",
+            "named": false
+          },
+          {
+            "type": "crosstabs",
+            "named": false
+          },
+          {
+            "type": "event",
+            "named": false
+          },
+          {
+            "type": "footer",
+            "named": false
+          },
+          {
+            "type": "header",
+            "named": false
+          },
+          {
+            "type": "style",
+            "named": false
+          },
+          {
+            "type": "table",
+            "named": false
+          },
+          {
+            "type": "tagset",
+            "named": false
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "dotted_identifier",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "bare_statement",
+          "named": true
+        },
+        {
+          "type": "catalog_path",
+          "named": true
+        },
+        {
+          "type": "date_literal",
+          "named": true
+        },
+        {
+          "type": "datetime_literal",
+          "named": true
+        },
+        {
+          "type": "document_path",
+          "named": true
+        },
+        {
+          "type": "dotted_identifier",
+          "named": true
+        },
+        {
+          "type": "format_specifier",
+          "named": true
+        },
+        {
+          "type": "format_statement",
+          "named": true
+        },
+        {
+          "type": "gtl_define_block",
+          "named": true
+        },
+        {
+          "type": "hex_literal",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "label_statement",
+          "named": true
+        },
+        {
+          "type": "line_comment",
+          "named": true
+        },
+        {
+          "type": "macro_compound_name",
+          "named": true
+        },
+        {
+          "type": "macro_function_call",
+          "named": true
+        },
+        {
+          "type": "macro_quoting_function",
+          "named": true
+        },
+        {
+          "type": "macro_statement",
+          "named": true
+        },
+        {
+          "type": "macro_variable_reference",
+          "named": true
+        },
+        {
+          "type": "missing_value",
+          "named": true
+        },
+        {
+          "type": "name_literal",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "prefix_list",
+          "named": true
+        },
+        {
+          "type": "proc_statement",
+          "named": true
+        },
+        {
+          "type": "quoted_string",
+          "named": true
+        },
+        {
+          "type": "template_define_block",
+          "named": true
+        },
+        {
+          "type": "time_literal",
+          "named": true
+        },
+        {
+          "type": "var_range",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "title_statement",
     "named": true,
     "fields": {},
@@ -6390,6 +6693,10 @@
     "named": false
   },
   {
+    "type": "crosstabs",
+    "named": false
+  },
+  {
     "type": "data",
     "named": false
   },
@@ -6454,6 +6761,10 @@
     "named": false
   },
   {
+    "type": "document_path",
+    "named": true
+  },
+  {
     "type": "double_quoted_string",
     "named": true
   },
@@ -6478,6 +6789,10 @@
     "named": false
   },
   {
+    "type": "event",
+    "named": false
+  },
+  {
     "type": "except",
     "named": false
   },
@@ -6491,6 +6806,10 @@
   },
   {
     "type": "filename",
+    "named": false
+  },
+  {
+    "type": "footer",
     "named": false
   },
   {
@@ -6531,6 +6850,10 @@
   },
   {
     "type": "having",
+    "named": false
+  },
+  {
+    "type": "header",
     "named": false
   },
   {
@@ -6837,6 +7160,10 @@
   },
   {
     "type": "tables",
+    "named": false
+  },
+  {
+    "type": "tagset",
     "named": false
   },
   {
