@@ -320,39 +320,30 @@ bool tree_sitter_sas_external_scanner_scan(void *payload, TSLexer *lexer, const 
   }
 
   // -------------------------------------------------------------------------
-  // 2. Nested block comments: /* ... /* ... */ ... */
+  // 2. Block comments: /* ... */ (SAS block comments do NOT nest; the first
+  //    */ closes the comment even across decorative /* banner lines.)
   // -------------------------------------------------------------------------
   if (valid_symbols[BLOCK_COMMENT] && lexer->lookahead == '/') {
     lexer->advance(lexer, false);
     if (lexer->lookahead == '*') {
       lexer->advance(lexer, false);
-      int depth = 1;
       unsigned iterations = 0;
 
-      while (!lexer->eof(lexer) && depth > 0 && iterations < MAX_ITERATIONS) {
+      while (!lexer->eof(lexer) && iterations < MAX_ITERATIONS) {
         iterations++;
-        if (lexer->lookahead == '/') {
-          lexer->advance(lexer, false);
-          if (!lexer->eof(lexer) && lexer->lookahead == '*') {
-            lexer->advance(lexer, false);
-            depth++;
-          }
-        } else if (lexer->lookahead == '*') {
+        if (lexer->lookahead == '*') {
           lexer->advance(lexer, false);
           if (!lexer->eof(lexer) && lexer->lookahead == '/') {
             lexer->advance(lexer, false);
-            depth--;
+            lexer->mark_end(lexer);
+            lexer->result_symbol = BLOCK_COMMENT;
+            return true;
           }
         } else {
           lexer->advance(lexer, false);
         }
       }
 
-      if (depth == 0) {
-        lexer->mark_end(lexer);
-        lexer->result_symbol = BLOCK_COMMENT;
-        return true;
-      }
       return false;
     }
     return false;

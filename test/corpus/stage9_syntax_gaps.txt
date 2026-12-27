@@ -1,0 +1,467 @@
+================================================================================
+Stage 9: Non-nesting banner block comments, lines, and lines4
+================================================================================
+
+/* banner comment
+/* decorative line */
+data work.a;
+  lines;
+1 2
+;
+  lines4;
+3 4
+;;;;
+run;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (block_comment)
+  (data_step
+    name: (data_name
+      library: (identifier)
+      dataset: (identifier))
+    (cards_statement)
+    (cards4_statement)))
+
+================================================================================
+Stage 9: dcl hash/javaobj, _new_, statement_label, putlog, grouped input/put
+================================================================================
+
+data work.h;
+  dcl hash h(dataset: "work.a");
+  dcl javaobj j("java/lang/String", "hi");
+  h2 = _new_ hash(hashexp: 8);
+  lbl: putlog @1 "ID" / @1 10*"-";
+  put (a b) (=);
+  input (q1-q4) (3.1);
+run;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (data_step
+    name: (data_name
+      library: (identifier)
+      dataset: (identifier))
+    (hash_declaration_statement
+      name: (identifier)
+      (identifier)
+      (quoted_string
+        (double_quoted_string)))
+    (hash_declaration_statement
+      name: (identifier)
+      (quoted_string
+        (double_quoted_string))
+      (quoted_string
+        (double_quoted_string)))
+    (assignment_statement
+      target: (identifier)
+      value: (new_expression
+        (identifier)
+        (number)))
+    (statement_label
+      name: (identifier))
+    (put_statement
+      (number)
+      (quoted_string
+        (double_quoted_string))
+      (number)
+      (number)
+      (quoted_string
+        (double_quoted_string)))
+    (put_statement
+      (identifier)
+      (identifier))
+    (input_statement
+      (var_range
+        (identifier)
+        (identifier))
+      (number))))
+
+================================================================================
+Stage 9: SQL like, unique index, calculated expr, connection to, natural join, describe
+================================================================================
+
+proc sql;
+  create table work.c like work.a;
+  create unique index idx on work.c(id);
+  select a.x, calculated x * 2 as y
+  from connection to pg (select x from t) as a
+  natural left join work.b as b;
+  describe work.c;
+quit;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      body: (proc_body
+        (sql_create_table
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier))
+        (sql_create_table
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier))
+        (sql_select_statement
+          (sql_select_list
+            (sql_qualified_column
+              base: (identifier))
+            (sql_expression
+              (binary_expression
+                left: (calculated_expression
+                  (identifier))
+                right: (number)))
+            (identifier))
+          (sql_from_clause
+            (sql_table_ref
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)))
+          (sql_join_clause
+            (sql_table_ref
+              (identifier)
+              (identifier)
+              (identifier))))
+        (sql_describe_statement
+          (dotted_identifier
+            base: (identifier)
+            member: (identifier)))))))
+
+================================================================================
+Stage 9: OPTMODEL create data, MEANS output, GLM multi-y model, REPORT nested col, FORMAT <-
+================================================================================
+
+proc optmodel;
+  create data work.d from [i] x;
+quit;
+proc means data=work.a;
+  output out=work.m mean(x y)=mx my;
+run;
+proc glm data=work.a;
+  model y1 y2 = x;
+run;
+proc report data=work.a;
+  column a (b, (c d)) all;
+run;
+proc format;
+  value f 0 <- 10 = "low" 10 - high = "high";
+run;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      body: (proc_body
+        (sql_create_table
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)))))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      options: (proc_options
+        (proc_option
+          (proc_option_key
+            (identifier))
+          (dotted_identifier
+            base: (identifier)
+            member: (identifier))))
+      body: (proc_body
+        (proc_output_statement
+          (data_reference
+            (identifier)
+            (identifier))
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)))))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      options: (proc_options
+        (proc_option
+          (proc_option_key
+            (identifier))
+          (dotted_identifier
+            base: (identifier)
+            member: (identifier))))
+      body: (proc_body
+        (model_statement
+          (identifier)
+          (identifier)
+          (identifier)))))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      options: (proc_options
+        (proc_option
+          (proc_option_key
+            (identifier))
+          (dotted_identifier
+            base: (identifier)
+            member: (identifier))))
+      body: (proc_body
+        (report_column_statement
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)))))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      body: (proc_body
+        (format_value_statement
+          (identifier)
+          (number)
+          (number)
+          (quoted_string
+            (double_quoted_string))
+          (number)
+          (identifier)
+          (quoted_string
+            (double_quoted_string)))))))
+
+================================================================================
+Stage 9: Macro #/expr-gen, user macro & %sysfunc in expression, %include(mem), graph_option, misc_global
+================================================================================
+
+%macro gen(x);
+  %if &x # (1 2) %then %let y = -1;
+  (1 + 2)
+%mend gen;
+data work.m;
+  if %gen(1) then y = %sysfunc(abs(-1));
+run;
+%include myref(mem1, mem2);
+axis1 order=(0 to 10 by 2) value=(font="Arial" h=1);
+rget;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (macro_definition
+    name: (identifier)
+    params: (macro_parameters
+      (macro_parameter
+        name: (identifier)))
+    (macro_statement
+      (macro_if_statement
+        condition: (macro_expression
+          (macro_binary_expression
+            left: (macro_expression
+              (macro_variable_reference
+                name: (identifier)))
+            (in_list
+              (number)
+              (number))))
+        (macro_statement
+          (macro_let_statement
+            name: (identifier)
+            value: (macro_text
+              (macro_text_token))))))
+    (number)
+    (number)
+    name: (identifier))
+  (data_step
+    name: (data_name
+      library: (identifier)
+      dataset: (identifier))
+    (if_statement
+      condition: (macro_function_call
+        name: (macro_function_name)
+        (macro_param_text
+          (number)))
+      consequence: (assignment_statement
+        target: (identifier)
+        value: (macro_function_call
+          name: (macro_function_name)
+          (function_call
+            name: (identifier)
+            (macro_param_value
+              (macro_param_punct)
+              (number)))))))
+  (global_statement
+    (include_statement
+      (identifier)
+      (identifier)
+      (identifier)))
+  (global_statement
+    (axis_statement
+      key: (graph_option_key
+        (identifier))
+      (number)
+      (identifier)
+      (number)
+      (identifier)
+      (number)
+      key: (graph_option_key
+        (identifier))
+      (identifier)
+      (quoted_string
+        (double_quoted_string))
+      (identifier)
+      (number)))
+  (global_statement
+    (misc_global_statement
+      keyword: (global_statement_keyword))))
+
+================================================================================
+Stage 9: IML procs/calls/expressions/macros, DS2 macros, GTL rangeattrmap & beginpolygon
+================================================================================
+
+proc iml;
+  %let n = 3;
+  start mod1(a);
+    use work.a;
+    read all into x;
+    call sort(x, 1);
+    m = {1 2, 3 4};
+    return (x + m);
+  finish mod1;
+  create work.out from x;
+quit;
+proc ds2;
+  %let k = 1;
+  data work.d;
+    dcl double y;
+    method run();
+      y = &k;
+    end;
+  enddata;
+run;
+quit;
+proc template;
+  define statgraph work.g;
+    begingraph;
+      rangeattrmap name="m";
+        range min - 18.5 / rangecolormodel=(blue green);
+      endrangeattrmap;
+      beginpolygon x=px y=py / draw=(fill);
+      endpolygon;
+    endgraph;
+  end;
+run;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (proc_step
+    (proc_generic_step
+      name: (proc_name)
+      body: (proc_body
+        (macro_statement
+          (macro_let_statement
+            name: (identifier)
+            value: (macro_text
+              (macro_text_token))))
+        (iml_module_block
+          (identifier)
+          (identifier)
+          (proc_statement
+            keyword: (proc_statement_keyword)
+            (identifier)
+            (missing_value))
+          (proc_statement
+            keyword: (proc_statement_keyword)
+            (identifier)
+            (identifier)
+            (identifier))
+          (call_statement
+            name: (identifier)
+            (identifier)
+            (number))
+          (assignment_statement
+            target: (identifier)
+            value: (iml_expression
+              (number)
+              (number)
+              (number)
+              (number)))
+          (return_statement
+            (binary_expression
+              left: (identifier)
+              right: (identifier)))
+          (identifier))
+        (proc_statement
+          (dotted_identifier
+            base: (identifier)
+            member: (identifier))
+          (identifier)
+          (identifier)))))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name)
+      body: (proc_body
+        (macro_statement
+          (macro_let_statement
+            name: (identifier)
+            value: (macro_text
+              (macro_text_token))))
+        (ds2_block
+          (data_name
+            library: (identifier)
+            dataset: (identifier))
+          (ds2_dcl_statement
+            (identifier)
+            (identifier))
+          (ds2_block
+            name: (identifier)
+            (assignment_statement
+              target: (identifier)
+              value: (macro_variable_reference
+                name: (identifier))))))))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      body: (proc_body
+        (gtl_define_block
+          name: (dotted_identifier
+            base: (identifier)
+            member: (identifier))
+          (gtl_begingraph_block
+            (gtl_attrmap_block
+              (gtl_block_keyword)
+              (identifier)
+              (quoted_string
+                (double_quoted_string))
+              (proc_statement
+                keyword: (proc_statement_keyword)
+                (identifier)
+                (number)
+                (identifier)
+                (identifier)
+                (identifier))
+              (gtl_end_keyword))
+            (gtl_container_block
+              (gtl_block_keyword)
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)
+              (identifier)
+              (gtl_end_keyword))))))))
