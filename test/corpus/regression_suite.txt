@@ -362,14 +362,15 @@ quit;
             (identifier)))))))
 
 ================================================================================
-Literals, nested block comments, macro comments before %else, line comments before else
+Literals, SAS non-nesting banner block comments, macro comments before %else, line comments before else
 ================================================================================
 data work.lit_cmts;
   dt = '01JAN2024'd;
   tm = '12:30:00't;
   dttm = '01JAN2024:12:30:00'dt;
   hx = '4142'x;
-  /* outer /* inner comment */ back to outer */
+  /* outer /* inner banner line
+  /* second line closed by first terminator */
   if x = 1 then y = 1;
   ** comment before else if;
   else if x = 2 then y = 2;

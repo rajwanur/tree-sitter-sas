@@ -20,23 +20,22 @@ const KEYWORDS = [
   'keep', 'drop', 'retain', 'length', 'format', 'informat',
   'label', 'attrib', 'array', 'call', 'return', 'goto',
   'select', 'when', 'otherwise',
-  'cards', 'datalines', 'cards4', 'datalines4',
+  'cards', 'datalines', 'cards4', 'datalines4', 'lines', 'lines4',
   'rename', 'leave', 'continue', 'stop', 'abort', 'link',
   'of', 'descending', 'notsorted', 'over', 'transcode',
-  'declare', 'hash', 'hiter',
+  'declare', 'hash', 'hiter', 'javaobj', '_new_',
   // Global statements
   'libname', 'filename', 'options', 'option', 'ods', 'dm',
   'cas', 'caslib', 'signon', 'signoff', 'rsubmit', 'endrsubmit',
-  'rget', 'rdisplay', 'systask', 'waitfor', 'listtask', 'killtask', 'lock',
   // Embedded / DS2 / IML blocks
   'submit', 'endsubmit',
   'ds2', 'enddata', 'package', 'endpackage', 'thread', 'endthread', 'method', 'dcl',
   'iml', 'start', 'finish',
   // PROC SQL
   'distinct', 'as', 'from', 'join', 'inner', 'left', 'right', 'full',
-  'cross', 'outer', 'on', 'into', 'separated', 'trimmed',
+  'cross', 'outer', 'natural', 'on', 'into', 'separated', 'trimmed',
   'group', 'having', 'order', 'calculated', 'asc', 'desc',
-  'create', 'table', 'view', 'index', 'insert', 'values',
+  'create', 'table', 'view', 'index', 'unique', 'insert', 'values',
   'alter', 'describe', 'connect', 'disconnect', 'reset', 'validate',
   'union', 'intersect', 'except', 'all', 'corr',
   'case', 'exists', 'missing', 'null',
@@ -48,10 +47,6 @@ const KEYWORDS = [
   'function', 'subroutine', 'endsub', 'outargs',
   'datasets', 'model', 'statgraph',
   'begingraph', 'endgraph', 'layout', 'endlayout',
-  'discreteattrmap', 'enddiscreteattrmap', 'rangeattrmap', 'endrangeattrmap',
-  'cell', 'endcell', 'cellheader', 'endcellheader',
-  'sidebar', 'endsidebar', 'columnaxes', 'endcolumnaxes',
-  'rowaxes', 'endrowaxes', 'innermargin', 'endinnermargin',
   'tagset', 'event', 'header', 'footer', 'crosstabs',
   'value', 'invalue', 'picture',
   // Operators & control flow
@@ -103,6 +98,23 @@ const PROC_STATEMENT_KEYWORDS = [
   // Flag-only PROC statements
   'noprint', 'directory', 'details', 'short',
   'outnoequal', 'outbase', 'outcomp', 'outdif', 'outpercent', 'listall',
+  // Stage 9: SAS/GRAPH, ODS Graphics, GTL, TEMPLATE, IML, CAS & Analytical PROC keywords
+  'bar', 'chart', 'cmap', 'device', 'flow', 'fs', 'list', 'move', 'nobyline', 'tile', 'toggle',
+  'ellipseparm', 'parent', 'symbolchar', 'symbolimage',
+  'axislegend', 'bandplot', 'bihistogram3dparm', 'bubbleplot', 'dendrogram',
+  'drawarrow', 'drawimage', 'drawline', 'drawoval', 'drawrectangle', 'drawtext',
+  'highlowplot', 'histogramparm', 'legenditem', 'legendtextitems', 'needleplot',
+  'polygonplot', 'waterfallchart', 'densityplot',
+  'cellstyle', 'close', 'delstream', 'done', 'edit', 'eval', 'flush', 'import', 'iterate',
+  'ndent', 'next', 'notes', 'open', 'path', 'putl', 'putq', 'putstream', 'putvars',
+  'replace', 'source', 'text2', 'text3', 'translate', 'trigger', 'unblock', 'unset', 'xdent',
+  'use', 'read', 'append', 'closefile', 'mattrib', 'print', 'sort', 'summary',
+  'load', 'free', 'purge', 'setin', 'setout', 'show', 'find', 'remove', 'num', 'session',
+  'baseline', 'bootstrap', 'bounds', 'covtest', 'domain', 'effectplot', 'exactoptions',
+  'hazardratio', 'insetgroup', 'lsmestimate', 'manova', 'mcmc', 'nloptions', 'oddsratio',
+  'parameters', 'partition', 'performance', 'power', 'predict', 'priors', 'roc',
+  'roccontrast', 'samplesize', 'selection', 'simulate', 'transform', 'trend', 'zeromodel',
+  'cluster', 'varnames', 'direct', 'pause', 'resume', 'endif', 'execute',
 ];
 
 const MACRO_KEYWORDS = [
@@ -212,6 +224,7 @@ function dataBaseStatementRules($) {
     $.options_statement,
     $.title_statement,
     $.footnote_statement,
+    $.statement_label,
     $.line_comment,
     $.sum_statement,
     $.expression_statement,
@@ -228,6 +241,7 @@ function buildKeywordRules() {
   for (const [id, lit] of MACRO_KEYWORDS) {
     out[`_kw_${id}`] = () => new RegExp(ciPattern(lit));
   }
+  out._kw_put = () => /[pP][uU][tT]([lL][oO][gG])?/;
   out._kw_title = () => /[tT][iI][tT][lL][eE][0-9]*/;
   out._kw_footnote = () => /[fF][oO][oO][tT][nN][oO][tT][eE][0-9]*/;
   out._kw_goptions = () => /[gG][oO][pP][tT][iI][oO][nN][sS]/;
@@ -271,10 +285,10 @@ module.exports = grammar({
     [$._assign_lhs_id, $.bare_statement, $.method_call],
     [$._assign_lhs_id, $.bare_statement, $.dotted_identifier, $.method_call],
     [$.assignment_statement, $._proc_bare_statement],
-    [$._iml_assignment, $._proc_bare_statement],
     [$._assign_lhs_id, $._proc_bare_statement, $.method_call],
     [$._assign_lhs_id, $.macro_expression],
-    [$.put_statement, $.expression],
+    [$._put_item, $.expression],
+    [$.proc_output_statement],
     [$.macro_binary_expression],
     [$.binary_expression],
     [$.data_set_option],
@@ -286,6 +300,9 @@ module.exports = grammar({
     [$.proc_option_args, $._func_parens],
     [$.proc_select_statement, $.expression],
     [$.model_option, $.expression],
+    [$.var_range, $._proc_stmt_atom],
+    [$.var_range, $.expression],
+    [$.var_range],
   ],
 
   supertypes: $ => [
@@ -329,13 +346,20 @@ module.exports = grammar({
     // ========================================================================
     ...buildKeywordRules(),
     proc_statement_keyword: $ => ciAlternation(PROC_STATEMENT_KEYWORDS),
-    _comp_word_op: $ => /[eE][qQ]|[nN][eE]|[gG][tT]|[lL][tT]|[gG][eE]|[lL][eE]|[cC][oO][nN][tT][aA][iI][nN][sS]|[lL][iI][kK][eE]/,
+    _comp_word_op: $ => /[eE][qQ]|[nN][eE]|[gG][tT]|[lL][tT]|[gG][eE]|[lL][eE]|[cC][oO][nN][tT][aA][iI][nN][sS]/,
+    _kw_like: () => /[lL][iI][kK][eE]/,
+    _kw_connection: () => /[cC][oO][nN][nN][eE][cC][tT][iI][oO][nN]/,
     _macro_sysfunc_name: $ => /%[qQ]?[sS][yY][sS][fF][uU][nN][cC]/,
     _macro_eval_func_name: $ => /%([eE][vV][aA][lL]|[sS][yY][sS][eE][vV][aA][lL][fF])/,
     _macro_builtin_func_name: $ => /%([qQ]?([sS][cC][aA][nN]|[sS][uU][bB][sS][tT][rR]|[uU][pP][cC][aA][sS][eE]|[lL][oO][wW][cC][aA][sS][eE]|[cC][mM][pP][rR][eE][sS]|[lL][eE][fF][tT]|[tT][rR][iI][mM])|[lL][eE][nN][gG][tT][hH]|[iI][nN][dD][eE][xX]|[sS][yY][mM][gG][eE][tT]|[sS][yY][mM][eE][xX][iI][sS][tT]|[sS][yY][sS][mM][aA][cC][eE][xX][iI][sS][tT]|[sS][yY][sS][gG][eE][tT]|[sS][uU][pP][eE][rR][qQ]|[dD][aA][tT][aA][tT][yY][pP]|[vV][eE][rR][iI][fF][yY])/,
     _macro_quote_func_name: $ => /%(([nN][rR])?([sS][tT][rR]|[bB]?[qQ][uU][oO][tT][eE])|[uU][nN][qQ][uU][oO][tT][eE])/,
 
-    _kw_interactive_proc: () => /([aA][rR][iI][mM][aA]|[aA][sS][tT][oO][rR][eE]|[cC][aA][sS]|[cC][aA][tT][aA][lL][oO][gG]|[dD][aA][tT][aA][sS][oO][uU][rR][cC][eE]|[dD][oO][cC][uU][mM][eE][nN][tT]|[dD][tT][rR][eE][eE]|[fF][aA][cC][tT][eE][xX]|[fF][eE][dD][sS][qQ][lL]|[gG][bB][aA][rR][lL][iI][nN][eE]|[gG][cC][hH][aA][rR][tT]|[gG][kK][pP][iI]|[gG][lL][mM]|[gG][mM][aA][pP]|[gG][pP][lL][oO][tT]|[gG][rR][aA][dD][aA][rR]|[gG][rR][eE][pP][lL][aA][yY]|[gG][sS][lL][iI][dD][eE]|[gG][tT][iI][lL][eE]|[mM][oO][dD][eE][lL]|[oO][pP][tT][mM][oO][dD][eE][lL]|[pP][mM]|[rR][eE][gG]|[sS][cC][oO][rR][eE][aA][cC][cC][eE][lL]|[tT][mM][oO][dD][eE][lL]|[tT][rR][aA][nN][tT][aA][bB])/,
+    _kw_interactive_proc: () => /([aA][rR][iI][mM][aA]|[aA][sS][tT][oO][rR][eE]|[cC][aA][sS]|[cC][aA][tT][aA][lL][oO][gG]|[dD][aA][tT][aA][sS][oO][uU][rR][cC][eE]|[dD][oO][cC][uU][mM][eE][nN][tT]|[dD][tT][rR][eE][eE]|[fF][aA][cC][tT][eE][xX]|[fF][eE][dD][sS][qQ][lL]|[gG][bB][aA][rR][lL][iI][nN][eE]|[gG][cC][hH][aA][rR][tT]|[gG][dD][eE][vV][iI][cC][eE]|[gG][kK][pP][iI]|[gG][lL][mM]|[gG][mM][aA][pP]|[gG][pP][lL][oO][tT]|[gG][rR][aA][dD][aA][rR]|[gG][rR][eE][pP][lL][aA][yY]|[gG][sS][lL][iI][dD][eE]|[gG][tT][iI][lL][eE]|[mM][oO][dD][eE][lL]|[oO][pP][tT][mM][oO][dD][eE][lL]|[pP][mM]|[rR][eE][gG]|[sS][cC][oO][rR][eE][aA][cC][cC][eE][lL]|[tT][mM][oO][dD][eE][lL]|[tT][rR][aA][nN][tT][aA][bB])/,
+    _kw_misc_global: () => /([cC][aA][tT][nN][aA][mM][eE]|[sS][aA][sS][fF][iI][lL][eE]|[sS][yY][sS][eE][cC][hH][oO]|[pP][aA][gG][eE]|[sS][kK][iI][pP]|[rR][eE][sS][eE][tT][lL][iI][nN][eE]|[eE][nN][dD][sS][aA][sS]|[rR][gG][eE][tT]|[rR][dD][iI][sS][pP][lL][aA][yY]|[sS][yY][sS][tT][aA][sS][kK]|[wW][aA][iI][tT][fF][oO][rR]|[lL][iI][sS][tT][tT][aA][sS][kK]|[kK][iI][lL][lL][tT][aA][sS][kK]|[lL][oO][cC][kK])/,
+    _kw_gtl_begin: () => /([bB][eE][gG][iI][nN]([pP][oO][lL][yY][gG][oO][nN]|[pP][oO][lL][yY][lL][iI][nN][eE]|[nN][oO][dD][aA][tT][aA])|[cC][eE][lL][lL]([hH][eE][aA][dD][eE][rR])?|[sS][iI][dD][eE][bB][aA][rR]|[cC][oO][lL][uU][mM][nN][aA][xX][eE][sS]|[rR][oO][wW][aA][xX][eE][sS]|[iI][nN][nN][eE][rR][mM][aA][rR][gG][iI][nN])/,
+    _kw_gtl_end: () => /[eE][nN][dD]([pP][oO][lL][yY][gG][oO][nN]|[pP][oO][lL][yY][lL][iI][nN][eE]|[nN][oO][dD][aA][tT][aA]|[cC][eE][lL][lL]([hH][eE][aA][dD][eE][rR])?|[sS][iI][dD][eE][bB][aA][rR]|[cC][oO][lL][uU][mM][nN][aA][xX][eE][sS]|[rR][oO][wW][aA][xX][eE][sS]|[iI][nN][nN][eE][rR][mM][aA][rR][gG][iI][nN])/,
+    _kw_gtl_attr_begin: () => /([dD][iI][sS][cC][rR][eE][tT][eE]|[rR][aA][nN][gG][eE])[aA][tT][tT][rR][mM][aA][pP]/,
+    _kw_gtl_attr_end: () => /[eE][nN][dD]([dD][iI][sS][cC][rR][eE][tT][eE]|[rR][aA][nN][gG][eE])[aA][tT][tT][rR][mM][aA][pP]/,
 
     // Pure SAS identifier (no leading $ so length x $1 and input x $1-300 tokenize cleanly).
     identifier: $ => /[a-zA-Z_][a-zA-Z0-9_]*/,
@@ -517,7 +541,7 @@ module.exports = grammar({
       )),
     ),
 
-    proc_name: $ => $.identifier,
+    proc_name: $ => choice($.identifier, $.macro_compound_name, $.macro_variable_reference),
 
     proc_options: $ => repeat1(choice(
       $.style_override_block,
@@ -624,7 +648,29 @@ module.exports = grammar({
       optional(seq(kw($, 'quit'), optional(kw($, 'cancel')), ';')),
     )),
 
-    _ds2_body: $ => prec.right(repeat1(choice(
+    _ds2_macro_do: $ => seq(
+      kw($, '%do'),
+      $._macro_do_header,
+      repeat($._ds2_item),
+      kw($, '%end'),
+      ';',
+    ),
+
+    _ds2_macro_if: $ => prec.right(seq(
+      kw($, '%if'),
+      field('condition', $.macro_expression),
+      kw($, '%then'),
+      $._ds2_item,
+      optional(seq(kw($, '%else'), $._ds2_item)),
+    )),
+
+    _ds2_macro_statement: $ => choice(
+      $._simple_macro_statement,
+      alias($._ds2_macro_do, $.macro_do_block),
+      alias($._ds2_macro_if, $.macro_if_statement),
+    ),
+
+    _ds2_item: $ => choice(
       $.ds2_block,
       $.ds2_dcl_statement,
       $.assignment_statement,
@@ -633,21 +679,25 @@ module.exports = grammar({
       $.select_statement,
       $.set_statement,
       $.merge_statement,
+      $.by_statement,
       $.output_statement,
       $.put_statement,
       $.call_statement,
-      $.return_statement,
+      alias($._ds2_return_statement, $.return_statement),
       $.leave_statement,
       $.continue_statement,
       $.drop_statement,
       $.keep_statement,
       $.retain_statement,
       $.ods_statement,
-      alias($._proc_macro_statement, $.macro_statement),
+      $.expression_statement,
+      alias($._ds2_macro_statement, $.macro_statement),
       $.line_comment,
       $.null_statement,
       alias($._proc_bare_statement, $.bare_statement),
-    ))),
+    ),
+
+    _ds2_body: $ => prec.right(repeat1($._ds2_item)),
 
     ds2_dcl_statement: $ => prec(1, seq(
       choice(kw($, 'dcl'), kw($, 'declare')),
@@ -666,31 +716,7 @@ module.exports = grammar({
         )),
         optional(seq('/', repeat($._proc_stmt_atom))),
         ';',
-        repeat(choice(
-          $.ds2_block,
-          $.ds2_dcl_statement,
-          $.assignment_statement,
-          $.if_statement,
-          $.do_block,
-          $.select_statement,
-          $.set_statement,
-          $.merge_statement,
-          $.by_statement,
-          $.output_statement,
-          $.put_statement,
-          $.call_statement,
-          alias($._ds2_return_statement, $.return_statement),
-          $.leave_statement,
-          $.continue_statement,
-          $.drop_statement,
-          $.keep_statement,
-          $.retain_statement,
-          $.expression_statement,
-          alias($._inline_macro_stmt, $.macro_statement),
-          $.line_comment,
-          $.null_statement,
-          alias($._proc_bare_statement, $.bare_statement),
-        )),
+        repeat($._ds2_item),
         kw($, 'enddata'),
         ';',
       ),
@@ -698,22 +724,7 @@ module.exports = grammar({
         kw($, 'package'),
         repeat($._proc_stmt_atom),
         ';',
-        repeat(choice(
-          $.ds2_block,
-          $.ds2_dcl_statement,
-          $.assignment_statement,
-          $.if_statement,
-          $.do_block,
-          $.select_statement,
-          $.call_statement,
-          alias($._ds2_return_statement, $.return_statement),
-          $.put_statement,
-          $.expression_statement,
-          alias($._inline_macro_stmt, $.macro_statement),
-          $.line_comment,
-          $.null_statement,
-          alias($._proc_bare_statement, $.bare_statement),
-        )),
+        repeat($._ds2_item),
         kw($, 'endpackage'),
         ';',
       ),
@@ -721,26 +732,7 @@ module.exports = grammar({
         kw($, 'thread'),
         repeat($._proc_stmt_atom),
         ';',
-        repeat(choice(
-          $.ds2_block,
-          $.ds2_dcl_statement,
-          $.assignment_statement,
-          $.if_statement,
-          $.do_block,
-          $.select_statement,
-          $.set_statement,
-          $.merge_statement,
-          $.by_statement,
-          $.output_statement,
-          $.put_statement,
-          $.call_statement,
-          alias($._ds2_return_statement, $.return_statement),
-          $.expression_statement,
-          alias($._inline_macro_stmt, $.macro_statement),
-          $.line_comment,
-          $.null_statement,
-          alias($._proc_bare_statement, $.bare_statement),
-        )),
+        repeat($._ds2_item),
         kw($, 'endthread'),
         ';',
       ),
@@ -752,30 +744,7 @@ module.exports = grammar({
         )),
         repeat($._proc_stmt_atom),
         ';',
-        repeat(choice(
-          $.ds2_dcl_statement,
-          $.assignment_statement,
-          $.if_statement,
-          $.do_block,
-          $.select_statement,
-          $.set_statement,
-          $.merge_statement,
-          $.by_statement,
-          $.output_statement,
-          $.put_statement,
-          $.call_statement,
-          alias($._ds2_return_statement, $.return_statement),
-          $.leave_statement,
-          $.continue_statement,
-          $.drop_statement,
-          $.keep_statement,
-          $.retain_statement,
-          $.expression_statement,
-          alias($._inline_macro_stmt, $.macro_statement),
-          $.line_comment,
-          $.null_statement,
-          alias($._proc_bare_statement, $.bare_statement),
-        )),
+        repeat($._ds2_item),
         kw($, 'end'),
         ';',
       ),
@@ -793,25 +762,64 @@ module.exports = grammar({
       optional(seq(kw($, 'quit'), optional(kw($, 'cancel')), ';')),
     )),
 
-    _iml_assignment: $ => seq(
+    iml_expression: $ => repeat1($._proc_stmt_atom),
+
+    _iml_assignment: $ => prec(1, seq(
       field('target', choice($.macro_compound_name, $._assign_lhs_id, $.name_literal, $.macro_variable_reference)),
       optional(choice(
         seq('.', $.identifier),
         $._assign_subscript,
       )),
       '=',
-      field('value', choice($.iml_matrix_literal, $.expression)),
+      field('value', $.iml_expression),
+      ';',
+    )),
+
+    _iml_call_stmt: $ => prec(2, seq(
+      kw($, 'call'),
+      field('name', $.identifier),
+      '(',
+      repeat($._proc_stmt_atom),
+      ')',
+      ';',
+    )),
+
+    _iml_macro_do: $ => seq(
+      kw($, '%do'),
+      $._macro_do_header,
+      repeat($._iml_item),
+      kw($, '%end'),
       ';',
     ),
 
-    _iml_body: $ => prec.right(repeat1(choice(
+    _iml_macro_if: $ => prec.right(seq(
+      kw($, '%if'),
+      field('condition', $.macro_expression),
+      kw($, '%then'),
+      $._iml_item,
+      optional(seq(kw($, '%else'), $._iml_item)),
+    )),
+
+    _iml_macro_statement: $ => choice(
+      $._simple_macro_statement,
+      alias($._iml_macro_do, $.macro_do_block),
+      alias($._iml_macro_if, $.macro_if_statement),
+    ),
+
+    _iml_proc_stmt: $ => seq(
+      field('keyword', choice($.proc_statement_keyword, kw($, 'create'))),
+      repeat($._proc_stmt_atom),
+      ';',
+    ),
+
+    _iml_item: $ => choice(
       $.iml_module_block,
       $.submit_block,
       alias($._iml_assignment, $.assignment_statement),
       $.if_statement,
       $.do_block,
       $.select_statement,
-      $.call_statement,
+      alias($._iml_call_stmt, $.call_statement),
       $.return_statement,
       $.leave_statement,
       $.continue_statement,
@@ -820,32 +828,20 @@ module.exports = grammar({
       $.ods_statement,
       $.title_statement,
       $.footnote_statement,
-      alias($._proc_macro_statement, $.macro_statement),
+      alias($._iml_proc_stmt, $.proc_statement),
+      alias($._iml_macro_statement, $.macro_statement),
       $.line_comment,
       $.null_statement,
       alias($._proc_bare_statement, $.bare_statement),
-    ))),
+    ),
+
+    _iml_body: $ => prec.right(repeat1($._iml_item)),
 
     iml_module_block: $ => seq(
       kw($, 'start'),
       repeat($._proc_stmt_atom),
       ';',
-      repeat(choice(
-        alias($._iml_assignment, $.assignment_statement),
-        $.if_statement,
-        $.do_block,
-        $.select_statement,
-        $.call_statement,
-        $.return_statement,
-        $.leave_statement,
-        $.continue_statement,
-        $.goto_statement,
-        $.expression_statement,
-        alias($._inline_macro_stmt, $.macro_statement),
-        $.line_comment,
-        $.null_statement,
-        alias($._proc_bare_statement, $.bare_statement),
-      )),
+      repeat($._iml_item),
       kw($, 'finish'),
       optional($.identifier),
       ';',
@@ -954,19 +950,13 @@ module.exports = grammar({
       $.signon_statement,
       $.signoff_statement,
       $.rsubmit_block,
-      $.rget_statement,
-      $.rdisplay_statement,
-      $.systask_statement,
-      $.waitfor_statement,
-      $.listtask_statement,
-      $.killtask_statement,
-      $.lock_statement,
       $.goptions_statement,
       $.axis_statement,
       $.legend_statement,
       $.pattern_statement,
       $.symbol_statement,
       $.note_statement,
+      $.misc_global_statement,
       $.x_statement,
       alias($._step_macro_statement, $.macro_statement),
       $._base_statement,
@@ -980,6 +970,45 @@ module.exports = grammar({
       $.identifier,
     ))),
 
+    _macro_expr_gen_do: $ => seq(
+      kw($, '%do'),
+      $._macro_do_header,
+      repeat($._macro_expr_gen_atom),
+      kw($, '%end'),
+      ';',
+    ),
+
+    _macro_expr_gen_if: $ => prec.right(seq(
+      kw($, '%if'),
+      $.macro_expression,
+      kw($, '%then'),
+      choice(alias($._macro_expr_gen_do, $.macro_do_block), $._macro_expr_gen_token),
+      optional(seq(
+        kw($, '%else'),
+        choice(alias($._macro_expr_gen_do, $.macro_do_block), $._macro_expr_gen_token),
+      )),
+    )),
+
+    _macro_expr_gen_token: $ => choice(
+      $.macro_variable_reference,
+      $.macro_compound_name,
+      $.macro_function_call,
+      $.macro_quoting_function,
+      $.quoted_string,
+      $.number,
+      $.format_specifier,
+      $.identifier,
+      alias(choice($._kw_or, $._kw_and, $._kw_not, $._kw_in), $.identifier),
+      seq('(', repeat($._macro_expr_gen_atom), ')'),
+      token(prec(-2, /[=,.+\-*\/<>^~]+/)),
+    ),
+
+    _macro_expr_gen_atom: $ => choice(
+      alias($._macro_expr_gen_do, $.macro_do_block),
+      alias($._macro_expr_gen_if, $.macro_if_statement),
+      $._macro_expr_gen_token,
+    ),
+
     macro_definition: $ => seq(
       kw($, '%macro'),
       field('name', $.identifier),
@@ -987,7 +1016,13 @@ module.exports = grammar({
       optional($._macro_def_options),
       ';',
       repeat($._macro_body_item),
-      optional(choice($.macro_variable_reference, $.macro_compound_name, $.number, $.quoted_string)),
+      optional(choice(
+        seq('(', repeat1($._macro_expr_gen_atom), ')'),
+        $.macro_variable_reference,
+        $.macro_compound_name,
+        $.number,
+        $.quoted_string,
+      )),
       kw($, '%mend'),
       optional(field('name', $.identifier)),
       ';',
@@ -1261,6 +1296,7 @@ module.exports = grammar({
 
     macro_expression: $ => choice(
       $.macro_binary_expression,
+      prec(5, seq(field('operator', choice('-', '+')), field('operand', $.macro_expression))),
       $.macro_function_call,
       $.macro_quoting_function,
       $.macro_compound_name,
@@ -1278,8 +1314,8 @@ module.exports = grammar({
     _comp_sym_op: $ => /\^=:|~=:|<=:|>=:|<:|>:|=:|\^=|~=|<=|>=|<|>/,
 
     macro_binary_expression: $ => choice(
-      prec.left(1, seq(field('left', $.macro_expression), field('operator', choice('=', alias($._comp_sym_op, $.comparison_operator), alias($._comp_word_op, $.comparison_operator))), field('right', $.macro_expression))),
-      prec.left(1, seq(field('left', $.macro_expression), field('operator', choice('=', alias($._comp_sym_op, $.comparison_operator), alias($._comp_word_op, $.comparison_operator))))),
+      prec.left(1, seq(field('left', $.macro_expression), field('operator', choice('=', alias($._comp_sym_op, $.comparison_operator), alias($._comp_word_op, $.comparison_operator), alias($._kw_like, $.comparison_operator))), field('right', $.macro_expression))),
+      prec.left(1, seq(field('left', $.macro_expression), field('operator', choice('=', alias($._comp_sym_op, $.comparison_operator), alias($._comp_word_op, $.comparison_operator), alias($._kw_like, $.comparison_operator))))),
       prec.left(2, seq(field('left', $.macro_expression), field('operator', choice('||', '!!')), field('right', $.macro_expression))),
       prec.left(3, seq(field('left', $.macro_expression), field('operator', '+'), field('right', $.macro_expression))),
       prec.left(3, seq(field('left', $.macro_expression), field('operator', '-'), field('right', $.macro_expression))),
@@ -1287,7 +1323,7 @@ module.exports = grammar({
       prec.left(4, seq(field('left', $.macro_expression), field('operator', '/'), field('right', $.macro_expression))),
       prec.left(1, seq(field('left', $.macro_expression), field('operator', kw($, 'and')), field('right', $.macro_expression))),
       prec.left(1, seq(field('left', $.macro_expression), field('operator', kw($, 'or')), field('right', $.macro_expression))),
-      prec.left(1, seq(field('left', $.macro_expression), field('operator', kw($, 'in')), choice($.in_list, $.macro_expression))),
+      prec.left(1, seq(field('left', $.macro_expression), field('operator', choice(kw($, 'in'), '#')), choice($.in_list, $.macro_expression))),
       prec.left(1, seq(field('left', $.macro_expression), field('operator', kw($, 'not')), field('right', $.macro_expression))),
       prec(2, seq(field('operator', kw($, 'not')), field('operand', $.macro_expression))),
     ),
@@ -1385,10 +1421,15 @@ module.exports = grammar({
       token.immediate(':'),
     )),
 
-    var_range: $ => prec(2, seq(
+    var_range: $ => prec.dynamic(2, seq(
       choice($.macro_compound_name, $.identifier),
       choice('-', '--'),
       choice($.macro_compound_name, $.identifier),
+    )),
+
+    statement_label: $ => prec(1, seq(
+      field('name', $.identifier),
+      ':',
     )),
 
     // ========================================================================
@@ -1509,7 +1550,9 @@ module.exports = grammar({
         seq('.', $.identifier),
         $._assign_subscript,
       )),
-      $._assign_rhs,
+      '=',
+      field('value', choice($.new_expression, $.expression)),
+      ';',
     ),
 
     expression_statement: $ => seq(choice($.method_call, $.macro_variable_reference, $.macro_compound_name), ';'),
@@ -1568,6 +1611,15 @@ module.exports = grammar({
       ';',
     ),
 
+    _input_format_item: $ => choice(
+      $.format_specifier,
+      seq(optional('$'), $.number),
+      seq('+', $.number),
+      seq($.number, '*'),
+      '/',
+      ',',
+    ),
+
     input_statement: $ => prec(2, seq(
       kw($, 'input'),
       repeat(choice(
@@ -1577,6 +1629,15 @@ module.exports = grammar({
         '@@',
         '@',
         '/',
+        // Grouped variable/format lists: (q1-q4) (3.1)
+        seq(
+          '(',
+          repeat1(choice($.var_range, $.prefix_list, $.identifier, $.macro_variable_reference)),
+          ')',
+          '(',
+          repeat1($._input_format_item),
+          ')',
+        ),
         // Variable with column range: name [$] start[-end]  (e.g. input var $1-300;)
         seq(choice($.identifier, $.name_literal, $.macro_variable_reference), optional('$'), $.number, '-', $.number),
         // Variable with bare $ [width]: name $ [width]
@@ -1591,19 +1652,33 @@ module.exports = grammar({
       ';',
     )),
 
+    _put_item: $ => choice(
+      prec.right(3, seq('@', choice($.number, $.identifier, $.macro_variable_reference))),
+      prec.right(3, seq('+', choice($.number, $.identifier, $.macro_variable_reference))),
+      seq('#', $.number),
+      '@@',
+      '@',
+      prec.right(5, '/'),
+      prec(2, seq($.number, '*', $.quoted_string)),
+      prec(5, seq($.quoted_string, '/')),
+      prec(2, seq(
+        '(',
+        repeat1(choice($.var_range, $.prefix_list, $.identifier, $.macro_variable_reference)),
+        ')',
+        '(',
+        repeat1(choice('=', $.format_specifier, $.number, $.quoted_string, '+', '/', ',', '*')),
+        ')',
+      )),
+      prec.right(2, seq($.identifier, '=', optional(choice($.format_specifier, $.number)))),
+      prec.right(2, seq($.array_element, '=', optional(choice($.format_specifier, $.number)))),
+      seq(':', $.format_specifier),
+      $.format_specifier,
+      $.expression,
+    ),
+
     put_statement: $ => prec(2, seq(
       kw($, 'put'),
-      repeat(choice(
-        seq('@', choice($.number, $.identifier, $.macro_variable_reference)),
-        seq('#', $.number),
-        '@@',
-        '@',
-        '/',
-        seq($.identifier, '=', optional(choice($.format_specifier, $.number))),
-        seq($.array_element, '=', optional(choice($.format_specifier, $.number))),
-        $.format_specifier,
-        $.expression,
-      )),
+      repeat($._put_item),
       ';',
     )),
 
@@ -1683,7 +1758,7 @@ module.exports = grammar({
     attrib_statement: $ => seq(
       kw($, 'attrib'),
       repeat1(seq(
-        choice($.identifier, $.name_literal, $.macro_variable_reference),
+        repeat1(choice($.var_range, $.prefix_list, $.identifier, $.name_literal, $.macro_variable_reference)),
         repeat1(choice(
           seq(kw($, 'format'), '=', choice($.format_specifier, $.number, $.identifier)),
           seq(kw($, 'informat'), '=', choice($.format_specifier, $.number, $.identifier)),
@@ -1750,8 +1825,8 @@ module.exports = grammar({
     ),
 
     hash_declaration_statement: $ => seq(
-      kw($, 'declare'),
-      choice(kw($, 'hash'), kw($, 'hiter')),
+      choice(kw($, 'declare'), kw($, 'dcl')),
+      choice(kw($, 'hash'), kw($, 'hiter'), kw($, 'javaobj')),
       field('name', $.identifier),
       $._hash_decl_tail,
     ),
@@ -1829,13 +1904,13 @@ module.exports = grammar({
     ),
 
     cards_statement: $ => seq(
-      choice(kw($, 'cards'), kw($, 'datalines')),
+      choice(kw($, 'cards'), kw($, 'datalines'), kw($, 'lines')),
       ';',
       $._cards_block,
     ),
 
     cards4_statement: $ => seq(
-      choice(kw($, 'cards4'), kw($, 'datalines4')),
+      choice(kw($, 'cards4'), kw($, 'datalines4'), kw($, 'lines4')),
       ';',
       $._cards4_block,
     ),
@@ -1883,18 +1958,26 @@ module.exports = grammar({
       ';',
     ),
 
+    _format_endpoint: $ => choice(
+      seq('-', $.number),
+      $.number,
+      $.quoted_string,
+      $.identifier,
+      $.macro_variable_reference,
+    ),
+
     _format_value_entry: $ => seq(
       choice(
         seq(
-          choice($.number, $.quoted_string, $.identifier, $.macro_variable_reference),
-          '-',
+          $._format_endpoint,
+          choice('<-', '-'),
           optional('<'),
-          choice($.number, $.quoted_string, $.identifier, $.macro_variable_reference),
+          $._format_endpoint,
         ),
-        sep1(',', choice($.number, $.quoted_string, $.identifier, $.macro_variable_reference)),
+        sep1(',', $._format_endpoint),
       ),
       '=',
-      choice($.quoted_string, $.number, $.missing_value, $.identifier, $.macro_variable_reference),
+      choice($.quoted_string, seq(optional('-'), $.number), $.missing_value, $.identifier, $.macro_variable_reference),
       optional(seq('(', repeat1(choice($.identifier, $.quoted_string, $.number, '=')), ')')),
     ),
 
@@ -2022,18 +2105,30 @@ module.exports = grammar({
 
     sql_join_clause: $ => seq(
       choice(
-        seq(kw($, 'inner'), kw($, 'join')),
-        seq(kw($, 'left'), optional(kw($, 'outer')), kw($, 'join')),
-        seq(kw($, 'right'), optional(kw($, 'outer')), kw($, 'join')),
-        seq(kw($, 'full'), optional(kw($, 'outer')), kw($, 'join')),
+        seq(optional(kw($, 'natural')), kw($, 'inner'), kw($, 'join')),
+        seq(optional(kw($, 'natural')), kw($, 'left'), optional(kw($, 'outer')), kw($, 'join')),
+        seq(optional(kw($, 'natural')), kw($, 'right'), optional(kw($, 'outer')), kw($, 'join')),
+        seq(optional(kw($, 'natural')), kw($, 'full'), optional(kw($, 'outer')), kw($, 'join')),
         seq(kw($, 'cross'), kw($, 'join')),
-        kw($, 'join'),
+        seq(optional(kw($, 'natural')), kw($, 'join')),
       ),
       $.sql_table_ref,
       optional(seq(kw($, 'on'), $.expression)),
     ),
 
     sql_table_ref: $ => choice(
+      seq(
+        alias($._kw_connection, 'connection'),
+        kw($, 'to'),
+        $.identifier,
+        '(',
+        repeat($._proc_stmt_atom),
+        ')',
+        optional(choice(
+          seq(kw($, 'as'), $.identifier),
+          $.identifier,
+        )),
+      ),
       seq(
         $._data_atom,
         optional(seq('.', $._data_atom)),
@@ -2102,24 +2197,33 @@ module.exports = grammar({
 
     sql_create_table: $ => seq(
       kw($, 'create'),
-      kw($, 'table'),
-      $._sql_table_name,
       choice(
         seq(
-          kw($, 'as'),
+          kw($, 'table'),
+          $._sql_table_name,
           choice(
-            seq($._sql_select_query, repeat(seq($._sql_set_op, $._sql_select_query))),
+            seq(alias($._kw_like, 'like'), $._sql_table_name),
             seq(
-              choice(alias($._sql_create_macro_do, $.macro_do_block), $.macro_let_statement),
-              repeat(choice(
-                $._sql_select_query,
-                alias($._sql_create_macro_do, $.macro_do_block),
-                $.macro_let_statement,
-              )),
+              kw($, 'as'),
+              choice(
+                seq($._sql_select_query, repeat(seq($._sql_set_op, $._sql_select_query))),
+                seq(
+                  choice(alias($._sql_create_macro_do, $.macro_do_block), $.macro_let_statement),
+                  repeat(choice(
+                    $._sql_select_query,
+                    alias($._sql_create_macro_do, $.macro_do_block),
+                    $.macro_let_statement,
+                  )),
+                ),
+              ),
             ),
+            $._sql_col_defs,
           ),
         ),
-        $._sql_col_defs,
+        seq(
+          choice(kw($, 'data'), seq(optional(kw($, 'unique')), kw($, 'index'))),
+          repeat1(choice($.identifier, $.macro_variable_reference, $.quoted_string, $.number, '=', ',', '.', '[', ']', '{', '}', '(', ')', ':')),
+        ),
       ),
       ';',
     ),
@@ -2184,8 +2288,10 @@ module.exports = grammar({
 
     sql_describe_statement: $ => seq(
       kw($, 'describe'),
-      choice(kw($, 'table'), kw($, 'view')),
-      sep1(',', $._sql_table_name),
+      choice(
+        seq(choice(kw($, 'table'), kw($, 'view')), sep1(',', $._sql_table_name)),
+        repeat1(choice($.dotted_identifier, $.identifier)),
+      ),
       ';',
     ),
 
@@ -2317,7 +2423,7 @@ module.exports = grammar({
       seq('(', repeat($._proc_stmt_atom), ')'),
       seq('[', repeat($._proc_stmt_atom), ']'),
       seq('{', repeat($._proc_stmt_atom), '}'),
-      '=', '*', ',', '/', '+', '-', ':', '@', '#', '.', '>=', '<=', '<>', '<', '>', '^=', '~=', '~', '?',
+      '=', '*', ',', '/', '+', '-', ':', '@', '#', '.', '>=', '<=', '<>', '<', '>', '^=', '~=', '~', '?', '`', '##', '//', '||', '!!', '**', '|', '^', '><',
     ),
 
     proc_statement: $ => choice(
@@ -2348,6 +2454,14 @@ module.exports = grammar({
       kw($, 'output'),
       optional(prec(1, seq(kw($, 'out'), '=', $.data_reference))),
       repeat(choice(
+        seq(
+          $.identifier,
+          '(',
+          repeat1(choice($.var_range, $.prefix_list, $.identifier, $.macro_variable_reference)),
+          ')',
+          '=',
+          repeat(choice($.identifier, $.macro_variable_reference)),
+        ),
         seq($.identifier, '='),
         $.var_range,
         $.macro_compound_name,
@@ -2369,10 +2483,20 @@ module.exports = grammar({
       )), ')',
     )),
 
+    _model_lhs_term: $ => seq(
+      choice($.identifier, $.macro_variable_reference),
+      optional(seq('(', choice(
+        seq($.identifier, '=', choice($.quoted_string, $.identifier, $.number)),
+        repeat1(choice($.number, $.quoted_string, $.identifier)),
+      ), ')')),
+    ),
+
     model_statement: $ => seq(
       kw($, 'model'),
-      choice($.identifier, $.macro_variable_reference),
-      optional(seq('(', $.identifier, '=', choice($.quoted_string, $.identifier, $.number), ')')),
+      choice(
+        seq($._model_lhs_term, choice('*', '/'), $._model_lhs_term),
+        repeat1($._model_lhs_term),
+      ),
       '=',
       repeat(choice($.identifier, $.macro_variable_reference, '*')),
       optional(seq('/', repeat1(choice(
@@ -2415,13 +2539,22 @@ module.exports = grammar({
     // PROC REPORT
     // ========================================================================
 
+    _report_col_item: $ => choice(
+      $.identifier,
+      alias(choice($._kw_all, $._kw_display, $._kw_analysis, $._kw_across, $._kw_order, $._kw_computed), $.identifier),
+      $.quoted_string,
+      $.macro_variable_reference,
+      $.var_range,
+      $.prefix_list,
+      seq('(', repeat1($._report_col_item), ')'),
+      ',',
+      '*',
+      '=',
+    ),
+
     report_column_statement: $ => seq(
       choice(kw($, 'column'), kw($, 'columns')),
-      repeat1(choice(
-        $.identifier,
-        $.macro_variable_reference,
-        seq('(', repeat1(choice($.identifier, $.quoted_string, $.macro_variable_reference)), ')'),
-      )),
+      repeat1($._report_col_item),
       ';',
     ),
 
@@ -2520,11 +2653,16 @@ module.exports = grammar({
     // ========================================================================
 
     copy_statement: $ => choice(
-      prec.right(seq(kw($, 'copy'), kw($, 'out'), '=', $.identifier, ';', repeat(choice(
+      prec.right(1, seq(kw($, 'copy'), kw($, 'out'), '=', $.identifier, ';', repeat(choice(
         seq(kw($, 'select'), repeat1($.identifier), ';'),
         seq(/[eE][xX][cC][lL][uU][dD][eE]/, repeat1($.identifier), ';'),
       )))),
-      seq(kw($, 'copy'), repeat(choice($.identifier, $.macro_variable_reference)), ';'),
+      prec(-1, seq(kw($, 'copy'), repeat(choice(
+        seq($.identifier, '=', choice($.dotted_identifier, $.identifier, $.macro_variable_reference, $.number)),
+        $.dotted_identifier,
+        $.identifier,
+        $.macro_variable_reference,
+      )), ';')),
     ),
 
     _datasets_modify_substmt: $ => choice(
@@ -2547,7 +2685,11 @@ module.exports = grammar({
       $.null_statement,
     )),
 
-    _fcmp_params: $ => seq('(', repeat(choice($.identifier, ',', $.macro_variable_reference)), ')'),
+    _fcmp_params: $ => seq('(', repeat(choice(
+      seq($.identifier, optional(seq('[', repeat(choice('*', $.number, ',')), ']'))),
+      ',',
+      $.macro_variable_reference,
+    )), ')'),
 
     _fcmp_rest: $ => seq(
       optional(seq('$', $.number)),
@@ -2571,7 +2713,7 @@ module.exports = grammar({
       $._fcmp_rest,
     ),
 
-    fcmp_outargs_statement: $ => seq(kw($, 'outargs'), repeat1($.identifier), ';'),
+    fcmp_outargs_statement: $ => seq(kw($, 'outargs'), sep1(',', $.identifier), ';'),
 
     gtl_begingraph_block: $ => seq(
       kw($, 'begingraph'),
@@ -2591,32 +2733,22 @@ module.exports = grammar({
       ';',
     ),
 
-    gtl_attrmap_block: $ => choice(
-      seq(
-        kw($, 'discreteattrmap'),
-        repeat($._proc_stmt_atom),
-        ';',
-        repeat($._gtl_item),
-        kw($, 'enddiscreteattrmap'),
-        ';',
-      ),
-      seq(
-        kw($, 'rangeattrmap'),
-        repeat($._proc_stmt_atom),
-        ';',
-        repeat($._gtl_item),
-        kw($, 'endrangeattrmap'),
-        ';',
-      ),
+    gtl_attrmap_block: $ => seq(
+      alias($._kw_gtl_attr_begin, $.gtl_block_keyword),
+      repeat($._proc_stmt_atom),
+      ';',
+      repeat($._gtl_item),
+      alias($._kw_gtl_attr_end, $.gtl_end_keyword),
+      ';',
     ),
 
-    gtl_container_block: $ => choice(
-      seq(kw($, 'cell'), repeat($._proc_stmt_atom), ';', repeat($._gtl_item), kw($, 'endcell'), ';'),
-      seq(kw($, 'cellheader'), repeat($._proc_stmt_atom), ';', repeat($._gtl_item), kw($, 'endcellheader'), ';'),
-      seq(kw($, 'sidebar'), repeat($._proc_stmt_atom), ';', repeat($._gtl_item), kw($, 'endsidebar'), ';'),
-      seq(kw($, 'columnaxes'), repeat($._proc_stmt_atom), ';', repeat($._gtl_item), kw($, 'endcolumnaxes'), ';'),
-      seq(kw($, 'rowaxes'), repeat($._proc_stmt_atom), ';', repeat($._gtl_item), kw($, 'endrowaxes'), ';'),
-      seq(kw($, 'innermargin'), repeat($._proc_stmt_atom), ';', repeat($._gtl_item), kw($, 'endinnermargin'), ';'),
+    gtl_container_block: $ => seq(
+      alias($._kw_gtl_begin, $.gtl_block_keyword),
+      repeat($._proc_stmt_atom),
+      ';',
+      repeat($._gtl_item),
+      alias($._kw_gtl_end, $.gtl_end_keyword),
+      ';',
     ),
 
     _gtl_item: $ => choice(
@@ -2627,7 +2759,7 @@ module.exports = grammar({
       $.proc_statement,
       alias($._inline_macro_stmt, $.macro_statement),
       $.line_comment,
-      $.bare_statement,
+      alias($._proc_bare_statement, $.bare_statement),
     ),
 
     gtl_define_block: $ => prec(1, seq(
@@ -2647,7 +2779,7 @@ module.exports = grammar({
       repeat(choice(
         $.proc_statement,
         $.line_comment,
-        $.bare_statement,
+        alias($._proc_bare_statement, $.bare_statement),
       )),
       kw($, 'end'),
       ';',
@@ -2679,7 +2811,7 @@ module.exports = grammar({
         $.label_statement,
         alias($._inline_macro_stmt, $.macro_statement),
         $.line_comment,
-        $.bare_statement,
+        alias($._proc_bare_statement, $.bare_statement),
       )),
       kw($, 'end'),
       ';',
@@ -2689,12 +2821,32 @@ module.exports = grammar({
     // Expressions & literals
     // ========================================================================
 
+    new_expression: $ => prec(2, seq(
+      kw($, '_new_'),
+      choice(kw($, 'hash'), kw($, 'hiter'), kw($, 'javaobj'), $.dotted_identifier, $.identifier),
+      '(',
+      optional(sep1(',', $._method_arg)),
+      ')',
+    )),
+
+    _macro_user_func_call: $ => prec(-1, seq(
+      field('name', alias($.macro_call_name, $.macro_function_name)),
+      '(',
+      optional($._macro_call_arg_list),
+      ')',
+    )),
+
+    calculated_expression: $ => prec(7, seq(kw($, 'calculated'), $.identifier)),
+
     expression: $ => choice(
       $.binary_expression,
       $.unary_expression,
       $.parenthesized_expression,
       $.function_call,
       $.method_call,
+      $.macro_function_call,
+      alias($._macro_user_func_call, $.macro_function_call),
+      $.calculated_expression,
       $.macro_compound_name,
       $.macro_variable_reference,
       $.macro_quoting_function,
@@ -2758,6 +2910,7 @@ module.exports = grammar({
         '=',
         alias(choice($._comp_sym_op, '?', '=*'), $.comparison_operator),
         alias($._comp_word_op, $.comparison_operator),
+        alias($._kw_like, $.comparison_operator),
       )), field('right', $.expression))),
       // IN / NOT IN with value list or expression
       prec.left(1, seq(
@@ -2838,33 +2991,26 @@ module.exports = grammar({
       $.signon_statement,
       $.signoff_statement,
       $.rsubmit_block,
-      $.rget_statement,
-      $.rdisplay_statement,
-      $.systask_statement,
-      $.waitfor_statement,
-      $.listtask_statement,
-      $.killtask_statement,
-      $.lock_statement,
       $.goptions_statement,
       $.axis_statement,
       $.legend_statement,
       $.pattern_statement,
       $.symbol_statement,
       $.note_statement,
+      $.misc_global_statement,
       $.x_statement,
     ),
+
+    misc_global_statement: $ => prec(2, seq(
+      field('keyword', alias($._kw_misc_global, $.global_statement_keyword)),
+      repeat($._proc_stmt_atom),
+      ';',
+    )),
 
     cas_statement: $ => prec(2, seq(kw($, 'cas'), repeat($._proc_stmt_atom), ';')),
     caslib_statement: $ => prec(2, seq(kw($, 'caslib'), repeat($._proc_stmt_atom), ';')),
     signon_statement: $ => prec(2, seq(kw($, 'signon'), repeat($._proc_stmt_atom), ';')),
     signoff_statement: $ => prec(2, seq(kw($, 'signoff'), repeat($._proc_stmt_atom), ';')),
-    rget_statement: $ => prec(2, seq(kw($, 'rget'), repeat($._proc_stmt_atom), ';')),
-    rdisplay_statement: $ => prec(2, seq(kw($, 'rdisplay'), repeat($._proc_stmt_atom), ';')),
-    systask_statement: $ => prec(2, seq(kw($, 'systask'), repeat($._proc_stmt_atom), ';')),
-    waitfor_statement: $ => prec(2, seq(kw($, 'waitfor'), repeat($._proc_stmt_atom), ';')),
-    listtask_statement: $ => prec(2, seq(kw($, 'listtask'), repeat($._proc_stmt_atom), ';')),
-    killtask_statement: $ => prec(2, seq(kw($, 'killtask'), repeat($._proc_stmt_atom), ';')),
-    lock_statement: $ => prec(2, seq(kw($, 'lock'), repeat($._proc_stmt_atom), ';')),
 
     rsubmit_block: $ => prec(2, seq(
       kw($, 'rsubmit'),
@@ -2903,7 +3049,12 @@ module.exports = grammar({
 
     include_statement: $ => seq(
       kw($, '%include'),
-      repeat1(choice($.quoted_string, $.identifier, $.macro_variable_reference)),
+      repeat1(choice(
+        seq($.identifier, '(', sep1(',', choice($.identifier, $.macro_variable_reference)), ')'),
+        $.quoted_string,
+        $.identifier,
+        $.macro_variable_reference,
+      )),
       optional($._include_opts),
       ';',
     ),
@@ -2952,11 +3103,11 @@ module.exports = grammar({
 
     graph_option_key: $ => prec(1, $.identifier),
 
-    _graph_option: $ => prec(1, seq(
+    _graph_option: $ => prec.right(1, seq(
       field('key', $.graph_option_key),
       '=',
       choice(
-        seq('(', repeat(choice($._option_atom, alias(choice($._kw_to, $._kw_by), $.identifier), '=', ',', '/', '-')), ')'),
+        seq(optional($.identifier), '(', repeat(choice($._option_atom, alias(choice($._kw_to, $._kw_by), $.identifier), '=', ',', '/', '-')), ')'),
         $.quoted_string,
         $.macro_variable_reference,
         $.macro_function_call,

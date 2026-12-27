@@ -688,10 +688,11 @@ quit;
           name: (dotted_identifier
             base: (identifier)
             member: (identifier))
-          (bare_statement
-            (identifier)
-            (identifier)
-            (identifier))
+          (proc_statement
+            keyword: (proc_statement_keyword)
+            (dotted_identifier
+              base: (identifier)
+              member: (identifier)))
           (proc_statement
             (identifier)
             (identifier)
@@ -1124,7 +1125,7 @@ quit;
               right: (number))))
         (assignment_statement
           target: (identifier)
-          value: (iml_matrix_literal
+          value: (iml_expression
             (number)
             (number)
             (number)
