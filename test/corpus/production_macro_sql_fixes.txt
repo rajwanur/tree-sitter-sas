@@ -1,0 +1,674 @@
+================================================================================
+Production fixes: informat modifiers and scientific notation
+================================================================================
+
+data work.a;
+  date = input(scan(acstdtc, 1, 'T'), ?? e8601da.);
+  num = input(x, ? best32.);
+  eps = round(ratio, 1e-12);
+  big = 2.5E+3;
+run;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (data_step
+    name: (data_name
+      library: (identifier)
+      dataset: (identifier))
+    (assignment_statement
+      target: (identifier)
+      value: (function_call
+        name: (identifier)
+        (function_call
+          name: (identifier)
+          (identifier)
+          (number)
+          (quoted_string
+            (single_quoted_string)))
+        (format_specifier)))
+    (assignment_statement
+      target: (identifier)
+      value: (function_call
+        name: (identifier)
+        (identifier)
+        (format_specifier)))
+    (assignment_statement
+      target: (identifier)
+      value: (function_call
+        name: (identifier)
+        (identifier)
+        (number)))
+    (assignment_statement
+      target: (identifier)
+      value: (number))))
+
+================================================================================
+Production fixes: compound macro names and dotted macro refs
+================================================================================
+
+%macro m(s=38, inae=AE_01, cols=a b);
+  %let ok&pi. = 0;
+  proc sql noprint;
+    select count(*) into :ok&pi. from inv_adsl;
+    create table c as select * from t1 m join t2 q on coalesce(m.%scan(&cols., &i.), -1) eq -1;
+  quit;
+  data out;
+    label &&sumtrtv&sci. = "x";
+  run;
+  proc report data=out;
+    column &&sumtrtv&sci.;
+    define &&sumtrtv&sci. / display;
+  run;
+  proc contents data=source&s..&inae. short;
+  run;
+%mend m;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (macro_definition
+    name: (identifier)
+    params: (macro_parameters
+      (macro_parameter
+        name: (identifier)
+        default: (macro_parameter_default
+          (macro_param_value
+            (number))))
+      (macro_parameter
+        name: (identifier)
+        default: (macro_parameter_default
+          (macro_param_value
+            (identifier))))
+      (macro_parameter
+        name: (identifier)
+        default: (macro_parameter_default
+          (macro_param_value
+            (identifier)
+            (identifier)))))
+    (macro_statement
+      (macro_let_statement
+        name: (macro_compound_name
+          (identifier)
+          (macro_variable_reference
+            name: (identifier)))
+        value: (macro_text
+          (macro_text_token))))
+    (proc_step
+      (proc_generic_step
+        name: (proc_name
+          (identifier))
+        options: (proc_options
+          (proc_option_flag
+            (proc_option_key
+              (identifier))))
+        body: (proc_body
+          (sql_select_statement
+            (sql_select_list
+              (sql_expression
+                (function_call
+                  name: (identifier))))
+            (sql_into_clause
+              (macro_compound_name
+                (identifier)
+                (macro_variable_reference
+                  name: (identifier))))
+            (sql_from_clause
+              (sql_table_ref
+                (identifier))))
+          (sql_create_table
+            (identifier)
+            (sql_select_list
+              (sql_expression))
+            (sql_from_clause
+              (sql_table_ref
+                (identifier)
+                (identifier)))
+            (sql_join_clause
+              (sql_table_ref
+                (identifier)
+                (identifier))
+              (binary_expression
+                left: (function_call
+                  name: (identifier)
+                  (dotted_identifier
+                    base: (identifier)
+                    member: (macro_function_call
+                      name: (macro_function_name)
+                      (macro_param_value
+                        (macro_variable_reference
+                          name: (identifier))
+                        (missing_value))
+                      (macro_param_value
+                        (macro_variable_reference
+                          name: (identifier))
+                        (missing_value))))
+                  (unary_expression
+                    operand: (number)))
+                operator: (comparison_operator)
+                right: (unary_expression
+                  operand: (number))))))))
+    (data_step
+      name: (data_name
+        (identifier))
+      (label_statement
+        (macro_compound_name
+          (macro_variable_reference
+            name: (identifier))
+          (macro_variable_reference
+            name: (identifier)))
+        (quoted_string
+          (double_quoted_string))))
+    (proc_step
+      (proc_generic_step
+        name: (proc_name
+          (identifier))
+        options: (proc_options
+          (proc_option
+            (proc_option_key
+              (identifier))
+            (identifier)))
+        body: (proc_body
+          (report_column_statement
+            (macro_compound_name
+              (macro_variable_reference
+                name: (identifier))
+              (macro_variable_reference
+                name: (identifier))))
+          (report_define_statement
+            (macro_compound_name
+              (macro_variable_reference
+                name: (identifier))
+              (macro_variable_reference
+                name: (identifier)))
+            (report_usage_keyword)))))
+    (proc_step
+      (proc_generic_step
+        name: (proc_name
+          (identifier))
+        options: (proc_options
+          (proc_option
+            (proc_option_key
+              (identifier))
+            (dotted_identifier
+              base: (macro_compound_name
+                (identifier)
+                (macro_variable_reference
+                  name: (identifier)))
+              member: (macro_variable_reference
+                name: (identifier))))
+          (proc_option_flag
+            (proc_option_key
+              (identifier))))))
+    name: (identifier)))
+
+================================================================================
+Production fixes: length ranges, SQL CASE/EXISTS, dataset options, and set ops
+================================================================================
+
+data work.r;
+  length _r1-_r5 $60 ctxt1-ctxt3 $200;
+run;
+
+proc sql noprint;
+  select max(case when x eq 1 then y else ' ' end) as m,
+         count(distinct case when z eq 1 then id else ' ' end) as n,
+         sum(case when s eq "Pos" then 1 else 0 end) as k,
+         case when exists (select 1 from t) then 'Y' else 'N' end as e
+  from &inadsl. (where=(strip(studyid) ne ' '))
+       join &inlib..SV_02_001 (keep=project subject) s on 1=1
+       left join (select a from t1 union all select a from t2) u on 1=1
+       left join (select id from a except select id from b) d on 1=1;
+quit;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (data_step
+    name: (data_name
+      library: (identifier)
+      dataset: (identifier))
+    (length_statement
+      name: (var_range
+        (identifier)
+        (identifier))
+      (number)
+      name: (var_range
+        (identifier)
+        (identifier))
+      (number)))
+  (proc_step
+    (proc_generic_step
+      name: (proc_name
+        (identifier))
+      options: (proc_options
+        (proc_option_flag
+          (proc_option_key
+            (identifier))))
+      body: (proc_body
+        (sql_select_statement
+          (sql_select_list
+            (sql_expression
+              (function_call
+                name: (identifier)
+                (sql_case_expression
+                  (sql_expression
+                    (binary_expression
+                      left: (identifier)
+                      operator: (comparison_operator)
+                      right: (number)))
+                  (sql_expression
+                    (identifier))
+                  (sql_expression
+                    (quoted_string
+                      (single_quoted_string))))))
+            (identifier)
+            (sql_expression
+              (function_call
+                name: (identifier)
+                (sql_case_expression
+                  (sql_expression
+                    (binary_expression
+                      left: (identifier)
+                      operator: (comparison_operator)
+                      right: (number)))
+                  (sql_expression
+                    (identifier))
+                  (sql_expression
+                    (quoted_string
+                      (single_quoted_string))))))
+            (identifier)
+            (sql_expression
+              (function_call
+                name: (identifier)
+                (sql_case_expression
+                  (sql_expression
+                    (binary_expression
+                      left: (identifier)
+                      operator: (comparison_operator)
+                      right: (quoted_string
+                        (double_quoted_string))))
+                  (sql_expression
+                    (number))
+                  (sql_expression
+                    (number)))))
+            (identifier)
+            (sql_expression
+              (sql_case_expression
+                (sql_expression
+                  (sql_exists_expression
+                    (sql_select_list
+                      (sql_expression
+                        (number)))
+                    (sql_from_clause
+                      (sql_table_ref
+                        (identifier)))))
+                (sql_expression
+                  (quoted_string
+                    (single_quoted_string)))
+                (sql_expression
+                  (quoted_string
+                    (single_quoted_string)))))
+            (identifier))
+          (sql_from_clause
+            (sql_table_ref
+              (macro_variable_reference
+                name: (identifier))
+              (data_set_option
+                (data_set_option_key
+                  (identifier))
+                (binary_expression
+                  left: (function_call
+                    name: (identifier)
+                    (identifier))
+                  operator: (comparison_operator)
+                  right: (quoted_string
+                    (single_quoted_string))))))
+          (sql_join_clause
+            (sql_table_ref
+              (macro_variable_reference
+                name: (identifier))
+              (identifier)
+              (data_set_option
+                (data_set_option_key
+                  (identifier))
+                (identifier)
+                (data_set_option_key
+                  (identifier)))
+              (identifier))
+            (binary_expression
+              left: (number)
+              right: (number)))
+          (sql_join_clause
+            (sql_table_ref
+              (sql_select_list
+                (sql_expression
+                  (identifier)))
+              (sql_from_clause
+                (sql_table_ref
+                  (identifier)))
+              (sql_select_list
+                (sql_expression
+                  (identifier)))
+              (sql_from_clause
+                (sql_table_ref
+                  (identifier)))
+              (identifier))
+            (binary_expression
+              left: (number)
+              right: (number)))
+          (sql_join_clause
+            (sql_table_ref
+              (sql_select_list
+                (sql_expression
+                  (identifier)))
+              (sql_from_clause
+                (sql_table_ref
+                  (identifier)))
+              (sql_select_list
+                (sql_expression
+                  (identifier)))
+              (sql_from_clause
+                (sql_table_ref
+                  (identifier)))
+              (identifier))
+            (binary_expression
+              left: (number)
+              right: (number))))))))
+
+================================================================================
+Production fixes: inline macro directives in DATA, PROC, and SQL
+================================================================================
+
+%macro inline_t;
+  data work.a;
+    set ds (keep=a b %if &has_visit. %then visit;);
+    set &outlib..&outds.
+      %if %length(&col_ren_list.) gt 0 %then (rename=(&col_ren_list.));
+    ;
+    if ord3 in (%if &m. eq N %then 1, 2; %else 1, 2, 3;)
+      %if &f. eq 1 %then and x gt 0;
+    then y = 1;
+  run;
+
+  proc means data=work.a;
+    class %if &has_a. %then a; b;
+    var x %if &has_y. %then y;;
+  run;
+
+  proc sql noprint;
+    select a,
+           %if &has_t. %then b.t as t,;
+           %else . as t,;
+           %if &mode. eq A %then abs(x - y);
+           %else abs(x - z);
+           as dist
+    from t1 m
+         %if &has_t. %then left join t2 b on m.id eq b.id;
+         left join t3 q on %do i = 1 %to 2;
+                             %if &i. gt 1 %then and;
+                             coalesce(m.%scan(&cols., &i.), -1) eq coalesce(q.%scan(&cols., &i.), -1)
+                           %end;
+    where m.id ne ' '
+      %if &mode. eq A %then %do;
+        and m.x gt 0
+      %end;
+    ;
+  quit;
+%mend inline_t;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (macro_definition
+    name: (identifier)
+    (data_step
+      name: (data_name
+        library: (identifier)
+        dataset: (identifier))
+      (set_statement
+        (data_reference
+          (identifier)
+          (data_set_option
+            (data_set_option_key
+              (identifier))
+            (identifier)
+            (identifier)
+            (macro_if_statement
+              condition: (macro_expression
+                (macro_variable_reference
+                  name: (identifier)))
+              (identifier)))))
+      (set_statement
+        (data_reference
+          (macro_variable_reference
+            name: (identifier))
+          (macro_variable_reference
+            name: (identifier)))
+        (macro_if_statement
+          (macro_expression
+            (macro_binary_expression
+              left: (macro_expression
+                (macro_function_call
+                  name: (macro_function_name)
+                  (macro_param_value
+                    (macro_variable_reference
+                      name: (identifier))
+                    (missing_value))))
+              operator: (comparison_operator)
+              right: (macro_expression
+                (number))))
+          (data_set_option
+            (data_set_option_key
+              (identifier))
+            (macro_variable_reference
+              name: (identifier))
+            (missing_value))))
+      (if_statement
+        condition: (binary_expression
+          left: (binary_expression
+            left: (identifier)
+            (in_list
+              (macro_if_statement
+                condition: (macro_expression
+                  (macro_binary_expression
+                    left: (macro_expression
+                      (macro_variable_reference
+                        name: (identifier)))
+                    operator: (comparison_operator)
+                    right: (macro_expression
+                      (identifier))))
+                (number)
+                (number)
+                (number)
+                (number)
+                (number))))
+          (macro_if_statement
+            condition: (macro_expression
+              (macro_binary_expression
+                left: (macro_expression
+                  (macro_variable_reference
+                    name: (identifier)))
+                operator: (comparison_operator)
+                right: (macro_expression
+                  (number))))
+            (binary_expression
+              left: (identifier)
+              operator: (comparison_operator)
+              right: (number))))
+        consequence: (assignment_statement
+          target: (identifier)
+          value: (number))))
+    (proc_step
+      (proc_generic_step
+        name: (proc_name
+          (identifier))
+        options: (proc_options
+          (proc_option
+            (proc_option_key
+              (identifier))
+            (dotted_identifier
+              base: (identifier)
+              member: (identifier))))
+        body: (proc_body
+          (proc_statement
+            keyword: (proc_statement_keyword)
+            (macro_if_statement
+              condition: (macro_expression
+                (macro_variable_reference
+                  name: (identifier)))
+              (identifier))
+            (identifier))
+          (proc_statement
+            keyword: (proc_statement_keyword)
+            (identifier)
+            (macro_if_statement
+              condition: (macro_expression
+                (macro_variable_reference
+                  name: (identifier)))
+              (identifier))))))
+    (proc_step
+      (proc_generic_step
+        name: (proc_name
+          (identifier))
+        options: (proc_options
+          (proc_option_flag
+            (proc_option_key
+              (identifier))))
+        body: (proc_body
+          (sql_select_statement
+            (sql_select_list
+              (sql_expression
+                (identifier))
+              (macro_if_statement
+                condition: (macro_expression
+                  (macro_variable_reference
+                    name: (identifier)))
+                (sql_qualified_column
+                  base: (identifier))
+                (identifier)
+                (sql_expression
+                  (missing_value))
+                (identifier))
+              (macro_if_statement
+                condition: (macro_expression
+                  (macro_binary_expression
+                    left: (macro_expression
+                      (macro_variable_reference
+                        name: (identifier)))
+                    operator: (comparison_operator)
+                    right: (macro_expression
+                      (identifier))))
+                (sql_expression
+                  (function_call
+                    name: (identifier)
+                    (binary_expression
+                      left: (identifier)
+                      right: (identifier))))
+                (sql_expression
+                  (function_call
+                    name: (identifier)
+                    (binary_expression
+                      left: (identifier)
+                      right: (identifier)))))
+              (identifier))
+            (sql_from_clause
+              (sql_table_ref
+                (identifier)
+                (identifier)))
+            (macro_if_statement
+              condition: (macro_expression
+                (macro_variable_reference
+                  name: (identifier)))
+              (sql_join_clause
+                (sql_table_ref
+                  (identifier)
+                  (identifier))
+                (binary_expression
+                  left: (dotted_identifier
+                    base: (identifier)
+                    member: (identifier))
+                  operator: (comparison_operator)
+                  right: (dotted_identifier
+                    base: (identifier)
+                    member: (identifier)))))
+            (sql_join_clause
+              (sql_table_ref
+                (identifier)
+                (identifier))
+              (macro_do_block
+                (identifier)
+                (macro_expression
+                  (number))
+                (macro_expression
+                  (number))
+                (macro_if_statement
+                  condition: (macro_expression
+                    (macro_binary_expression
+                      left: (macro_expression
+                        (macro_variable_reference
+                          name: (identifier)))
+                      operator: (comparison_operator)
+                      right: (macro_expression
+                        (number)))))
+                (binary_expression
+                  left: (function_call
+                    name: (identifier)
+                    (dotted_identifier
+                      base: (identifier)
+                      member: (macro_function_call
+                        name: (macro_function_name)
+                        (macro_param_value
+                          (macro_variable_reference
+                            name: (identifier))
+                          (missing_value))
+                        (macro_param_value
+                          (macro_variable_reference
+                            name: (identifier))
+                          (missing_value))))
+                    (unary_expression
+                      operand: (number)))
+                  operator: (comparison_operator)
+                  right: (function_call
+                    name: (identifier)
+                    (dotted_identifier
+                      base: (identifier)
+                      member: (macro_function_call
+                        name: (macro_function_name)
+                        (macro_param_value
+                          (macro_variable_reference
+                            name: (identifier))
+                          (missing_value))
+                        (macro_param_value
+                          (macro_variable_reference
+                            name: (identifier))
+                          (missing_value))))
+                    (unary_expression
+                      operand: (number))))))
+            (sql_where_clause
+              (sql_expression
+                (binary_expression
+                  left: (binary_expression
+                    left: (dotted_identifier
+                      base: (identifier)
+                      member: (identifier))
+                    operator: (comparison_operator)
+                    right: (quoted_string
+                      (single_quoted_string)))
+                  (macro_if_statement
+                    condition: (macro_expression
+                      (macro_binary_expression
+                        left: (macro_expression
+                          (macro_variable_reference
+                            name: (identifier)))
+                        operator: (comparison_operator)
+                        right: (macro_expression
+                          (identifier))))
+                    (binary_expression
+                      left: (dotted_identifier
+                        base: (identifier)
+                        member: (identifier))
+                      operator: (comparison_operator)
+                      right: (number))))))))))
+    name: (identifier)))
+

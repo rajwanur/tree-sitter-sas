@@ -302,7 +302,11 @@ module.exports = grammar({
     [$.model_option, $.expression],
     [$.var_range, $._proc_stmt_atom],
     [$.var_range, $.expression],
-    [$.var_range],
+    [$._dso_val_atom, $.var_range],
+    [$._sql_select_macro_elem],
+    [$._sql_select_list_tail],
+    [$._set_macro_if],
+    [$._sql_select_query],
   ],
 
   supertypes: $ => [
@@ -420,6 +424,41 @@ module.exports = grammar({
 
     data_set_option_key: $ => $.identifier,
 
+    _dso_val_atom: $ => choice(
+      $.var_range,
+      $.prefix_list,
+      $.dotted_identifier,
+      $.macro_compound_name,
+      $.macro_variable_reference,
+      $.identifier,
+      $.name_literal,
+      $.quoted_string,
+      $.date_literal,
+      $.time_literal,
+      $.datetime_literal,
+      $.hex_literal,
+      $.number,
+      seq('-', $.number),
+      $.missing_value,
+      $.format_specifier,
+    ),
+
+    _dso_macro_if_branch: $ => choice(
+      seq(kw($, '%do'), ';', repeat($._dso_val_atom), kw($, '%end'), ';'),
+      seq(repeat1($._dso_val_atom), ';'),
+    ),
+
+    _dso_macro_if: $ => prec.right(seq(
+      kw($, '%if'),
+      field('condition', $.macro_expression),
+      kw($, '%then'),
+      $._dso_macro_if_branch,
+      optional(seq(
+        kw($, '%else'),
+        choice(alias($._dso_macro_if, $.macro_if_statement), $._dso_macro_if_branch),
+      )),
+    )),
+
     data_set_option: $ => seq(
       '(',
       repeat1(choice(
@@ -432,22 +471,8 @@ module.exports = grammar({
               $.expression,
             )), ')'),
             seq('=', repeat1(choice(
-              $.var_range,
-              $.prefix_list,
-              $.dotted_identifier,
-              $.macro_compound_name,
-              $.macro_variable_reference,
-              $.identifier,
-              $.name_literal,
-              $.quoted_string,
-              $.date_literal,
-              $.time_literal,
-              $.datetime_literal,
-              $.hex_literal,
-              $.number,
-              seq('-', $.number),
-              $.missing_value,
-              $.format_specifier,
+              alias($._dso_macro_if, $.macro_if_statement),
+              $._dso_val_atom,
             ))),
           )),
         ),
@@ -1265,7 +1290,7 @@ module.exports = grammar({
 
     macro_let_statement: $ => seq(
       kw($, '%let'),
-      field('name', $.identifier),
+      field('name', choice($.macro_compound_name, $.macro_variable_reference, $.identifier)),
       $._macro_let_tail,
     ),
 
@@ -1450,14 +1475,14 @@ module.exports = grammar({
       $.macro_expression,
       kw($, '%then'),
       choice(
-        seq(kw($, '%do'), ';', repeat(choice($.data_reference, alias($._inline_macro_stmt, $.macro_statement))), kw($, '%end'), ';'),
-        $.data_reference,
+        seq(kw($, '%do'), ';', optional($.data_set_option), repeat(choice($.data_reference, alias($._inline_macro_stmt, $.macro_statement))), kw($, '%end'), ';'),
+        seq(choice($.data_set_option, $.data_reference), optional(';')),
       ),
       optional(seq(
         kw($, '%else'),
         choice(
-          seq(kw($, '%do'), ';', repeat(choice($.data_reference, alias($._inline_macro_stmt, $.macro_statement))), kw($, '%end'), ';'),
-          $.data_reference,
+          seq(kw($, '%do'), ';', optional($.data_set_option), repeat(choice($.data_reference, alias($._inline_macro_stmt, $.macro_statement))), kw($, '%end'), ';'),
+          seq(choice($.data_set_option, $.data_reference), optional(';')),
         ),
       )),
     ),
@@ -1728,7 +1753,7 @@ module.exports = grammar({
     length_statement: $ => seq(
       kw($, 'length'),
       repeat1(seq(
-        field('name', choice($.identifier, $.name_literal, $.macro_variable_reference)),
+        field('name', choice($.var_range, $.prefix_list, $.macro_compound_name, $.identifier, $.name_literal, $.macro_variable_reference)),
         optional(choice(
           $.format_specifier,
           seq(optional('$'), $.number),
@@ -1751,7 +1776,7 @@ module.exports = grammar({
 
     label_statement: $ => seq(
       kw($, 'label'),
-      repeat1(seq(choice($.identifier, $.name_literal, $.macro_variable_reference), '=', $.quoted_string)),
+      repeat1(seq(choice($.macro_compound_name, $.identifier, $.name_literal, $.macro_variable_reference), '=', $.quoted_string)),
       ';',
     ),
 
@@ -2035,11 +2060,39 @@ module.exports = grammar({
       optional(kw($, 'corr')),
     ),
 
-    sql_select_statement: $ => seq(
+    _sql_query_expr: $ => seq(
       $._sql_select_query,
       repeat(seq($._sql_set_op, $._sql_select_query)),
+    ),
+
+    sql_select_statement: $ => seq(
+      $._sql_query_expr,
       ';',
     ),
+
+    _sql_clause_macro_body: $ => choice(
+      repeat1($.sql_join_clause),
+      $.sql_where_clause,
+      $.sql_group_by_clause,
+      $.sql_having_clause,
+      $.sql_order_by_clause,
+    ),
+
+    _sql_clause_macro_if_branch: $ => choice(
+      seq(kw($, '%do'), ';', $._sql_clause_macro_body, kw($, '%end'), ';'),
+      seq($._sql_clause_macro_body, ';'),
+    ),
+
+    _sql_clause_macro_if: $ => prec.right(seq(
+      kw($, '%if'),
+      field('condition', $.macro_expression),
+      kw($, '%then'),
+      $._sql_clause_macro_if_branch,
+      optional(seq(
+        kw($, '%else'),
+        choice(alias($._sql_clause_macro_if, $.macro_if_statement), $._sql_clause_macro_if_branch),
+      )),
+    )),
 
     _sql_select_query: $ => seq(
       kw($, 'select'),
@@ -2047,7 +2100,7 @@ module.exports = grammar({
       $.sql_select_list,
       optional($.sql_into_clause),
       optional($.sql_from_clause),
-      repeat($.sql_join_clause),
+      repeat(choice($.sql_join_clause, alias($._sql_clause_macro_if, $.macro_if_statement))),
       optional($.sql_where_clause),
       optional($.sql_group_by_clause),
       optional($.sql_having_clause),
@@ -2057,18 +2110,47 @@ module.exports = grammar({
     sql_into_clause: $ => seq(
       kw($, 'into'),
       sep1(',', seq(
-        ':', $.identifier,
-        optional(seq('-', ':', $.identifier)),
+        ':', choice($.macro_compound_name, $.macro_variable_reference, $.identifier),
+        optional(seq('-', ':', choice($.macro_compound_name, $.macro_variable_reference, $.identifier))),
         optional(kw($, 'trimmed')),
         optional(seq(kw($, 'separated'), kw($, 'by'), $.quoted_string)),
       )),
     ),
 
-    sql_select_list: $ => sep1(',', seq(
+    _sql_select_entry: $ => seq(
       $.sql_select_item,
       optional(seq(kw($, 'as'), $.identifier)),
       repeat(seq($.identifier, '=', choice($.format_specifier, $.expression))),
+    ),
+
+    _sql_select_macro_if_branch: $ => choice(
+      seq(kw($, '%do'), ';', optional(','), sep1(',', $._sql_select_entry), optional(','), kw($, '%end'), ';'),
+      seq(optional(','), sep1(',', $._sql_select_entry), optional(','), ';'),
+    ),
+
+    _sql_select_macro_if: $ => prec.right(seq(
+      kw($, '%if'),
+      field('condition', $.macro_expression),
+      kw($, '%then'),
+      $._sql_select_macro_if_branch,
+      optional(seq(
+        kw($, '%else'),
+        choice(alias($._sql_select_macro_if, $.macro_if_statement), $._sql_select_macro_if_branch),
+      )),
     )),
+
+    _sql_select_macro_elem: $ => seq(
+      alias($._sql_select_macro_if, $.macro_if_statement),
+      optional(seq(kw($, 'as'), $.identifier)),
+      repeat(seq($.identifier, '=', choice($.format_specifier, $.expression))),
+    ),
+
+    _sql_select_list_tail: $ => choice(
+      seq($._sql_select_entry, optional(seq(',', $._sql_select_list_tail))),
+      seq($._sql_select_macro_elem, optional(seq(optional(','), $._sql_select_list_tail))),
+    ),
+
+    sql_select_list: $ => $._sql_select_list_tail,
 
     sql_select_item: $ => choice(
       $.sql_qualified_column,
@@ -2103,6 +2185,34 @@ module.exports = grammar({
       sep1(',', seq(optional(kw($, 'calculated')), $.expression, optional(choice(kw($, 'asc'), kw($, 'desc'))))),
     ),
 
+    _sql_on_macro_if_branch: $ => choice(
+      seq(kw($, '%do'), ';', choice(seq(choice(kw($, 'and'), kw($, 'or')), optional($.expression)), $.expression), kw($, '%end'), ';'),
+      seq(choice(seq(choice(kw($, 'and'), kw($, 'or')), optional($.expression)), $.expression), ';'),
+    ),
+
+    _sql_on_macro_if: $ => prec.right(seq(
+      kw($, '%if'),
+      field('condition', $.macro_expression),
+      kw($, '%then'),
+      $._sql_on_macro_if_branch,
+      optional(seq(
+        kw($, '%else'),
+        choice(alias($._sql_on_macro_if, $.macro_if_statement), $._sql_on_macro_if_branch),
+      )),
+    )),
+
+    _sql_on_macro_do: $ => seq(
+      kw($, '%do'),
+      $._macro_do_header,
+      repeat1(choice(
+        alias($._sql_on_macro_if, $.macro_if_statement),
+        alias($._inline_macro_stmt, $.macro_statement),
+        $.expression,
+      )),
+      kw($, '%end'),
+      ';',
+    ),
+
     sql_join_clause: $ => seq(
       choice(
         seq(optional(kw($, 'natural')), kw($, 'inner'), kw($, 'join')),
@@ -2113,7 +2223,7 @@ module.exports = grammar({
         seq(optional(kw($, 'natural')), kw($, 'join')),
       ),
       $.sql_table_ref,
-      optional(seq(kw($, 'on'), $.expression)),
+      optional(seq(kw($, 'on'), choice($.expression, alias($._sql_on_macro_do, $.macro_do_block)))),
     ),
 
     sql_table_ref: $ => choice(
@@ -2132,6 +2242,7 @@ module.exports = grammar({
       seq(
         $._data_atom,
         optional(seq('.', $._data_atom)),
+        repeat($.data_set_option),
         optional(choice(
           seq(kw($, 'as'), $.identifier),
           $.identifier,
@@ -2139,7 +2250,7 @@ module.exports = grammar({
       ),
       seq(
         '(',
-        $._sql_select_query,
+        $._sql_query_expr,
         ')',
         optional(choice(
           seq(kw($, 'as'), $.identifier),
@@ -2206,7 +2317,7 @@ module.exports = grammar({
             seq(
               kw($, 'as'),
               choice(
-                seq($._sql_select_query, repeat(seq($._sql_set_op, $._sql_select_query))),
+                $._sql_query_expr,
                 seq(
                   choice(alias($._sql_create_macro_do, $.macro_do_block), $.macro_let_statement),
                   repeat(choice(
@@ -2233,8 +2344,7 @@ module.exports = grammar({
       kw($, 'view'),
       $._sql_table_name,
       kw($, 'as'),
-      $._sql_select_query,
-      repeat(seq($._sql_set_op, $._sql_select_query)),
+      $._sql_query_expr,
       ';',
     ),
 
@@ -2254,7 +2364,7 @@ module.exports = grammar({
       choice(
         $._sql_values_clause,
         seq(kw($, 'set'), $._sql_set_list),
-        $._sql_select_query,
+        $._sql_query_expr,
       ),
       ';',
     ),
@@ -2319,7 +2429,7 @@ module.exports = grammar({
 
     sql_validate: $ => seq(
       kw($, 'validate'),
-      $._sql_select_query,
+      $._sql_query_expr,
       ';',
     ),
 
@@ -2335,11 +2445,11 @@ module.exports = grammar({
 
     sql_expression: $ => choice(
       $.sql_qualified_star,
-      $.sql_case_expression,
-      seq(kw($, 'exists'), '(', $._sql_select_query, ')'),
       $.expression,
       '*',
     ),
+
+    sql_exists_expression: $ => seq(kw($, 'exists'), '(', $._sql_query_expr, ')'),
 
     sql_case_expression: $ => seq(
       kw($, 'case'),
@@ -2426,19 +2536,35 @@ module.exports = grammar({
       '=', '*', ',', '/', '+', '-', ':', '@', '#', '.', '>=', '<=', '<>', '<', '>', '^=', '~=', '~', '?', '`', '##', '//', '||', '!!', '**', '|', '^', '><',
     ),
 
+    _proc_stmt_macro_if_branch: $ => choice(
+      seq(kw($, '%do'), ';', repeat($._proc_stmt_atom), kw($, '%end'), ';'),
+      seq(repeat1($._proc_stmt_atom), ';'),
+    ),
+
+    _proc_stmt_macro_if: $ => prec.right(seq(
+      kw($, '%if'),
+      field('condition', $.macro_expression),
+      kw($, '%then'),
+      $._proc_stmt_macro_if_branch,
+      optional(seq(
+        kw($, '%else'),
+        choice(alias($._proc_stmt_macro_if, $.macro_if_statement), $._proc_stmt_macro_if_branch),
+      )),
+    )),
+
     proc_statement: $ => choice(
       seq(
         field('keyword', choice(
           $.proc_statement_keyword,
           alias(choice($._kw_table, $._kw_order, $._kw_group, $._kw_option, $._kw_data, $._kw_out), $.proc_statement_keyword),
         )),
-        repeat($._proc_stmt_atom),
+        repeat(choice($._proc_stmt_atom, alias($._proc_stmt_macro_if, $.macro_if_statement))),
         ';',
       ),
       seq(
         field('keyword', alias($._kw_label, $.proc_statement_keyword)),
         '=',
-        repeat1($._proc_stmt_atom),
+        repeat1(choice($._proc_stmt_atom, alias($._proc_stmt_macro_if, $.macro_if_statement))),
         ';',
       ),
     ),
@@ -2540,6 +2666,7 @@ module.exports = grammar({
     // ========================================================================
 
     _report_col_item: $ => choice(
+      $.macro_compound_name,
       $.identifier,
       alias(choice($._kw_all, $._kw_display, $._kw_analysis, $._kw_across, $._kw_order, $._kw_computed), $.identifier),
       $.quoted_string,
@@ -2560,7 +2687,7 @@ module.exports = grammar({
 
     report_define_statement: $ => seq(
       kw($, 'define'),
-      choice($.identifier, $.macro_variable_reference),
+      choice($.macro_compound_name, $.identifier, $.macro_variable_reference),
       '/',
       repeat1(choice(
         alias($._report_usage_keyword, $.report_usage_keyword),
@@ -2842,6 +2969,8 @@ module.exports = grammar({
       $.binary_expression,
       $.unary_expression,
       $.parenthesized_expression,
+      $.sql_case_expression,
+      $.sql_exists_expression,
       $.function_call,
       $.method_call,
       $.macro_function_call,
@@ -2863,14 +2992,39 @@ module.exports = grammar({
       $.number,
     ),
 
+    _in_list_items: $ => repeat1(seq(
+      $.expression,
+      optional(seq(':', $.expression)),
+      optional(','),
+    )),
+
+    _in_list_macro_if_branch: $ => choice(
+      seq(kw($, '%do'), ';', optional($._in_list_items), kw($, '%end'), ';'),
+      seq($._in_list_items, ';'),
+    ),
+
+    _in_list_macro_if: $ => prec.right(seq(
+      kw($, '%if'),
+      field('condition', $.macro_expression),
+      kw($, '%then'),
+      $._in_list_macro_if_branch,
+      optional(seq(
+        kw($, '%else'),
+        choice(alias($._in_list_macro_if, $.macro_if_statement), $._in_list_macro_if_branch),
+      )),
+    )),
+
     in_list: $ => seq(
       '(',
       choice(
-        $._sql_select_query,
-        repeat1(seq(
-          $.expression,
-          optional(seq(':', $.expression)),
-          optional(','),
+        $._sql_query_expr,
+        repeat1(choice(
+          alias($._in_list_macro_if, $.macro_if_statement),
+          seq(
+            $.expression,
+            optional(seq(':', $.expression)),
+            optional(','),
+          ),
         )),
       ),
       ')',
@@ -2891,9 +3045,30 @@ module.exports = grammar({
     )),
 
     dotted_identifier: $ => prec(3, seq(
-      field('base', choice($.identifier, $.macro_variable_reference)),
+      field('base', choice($.macro_compound_name, $.identifier, $.macro_variable_reference)),
       '.',
-      field('member', choice($.macro_compound_name, $.identifier, $.name_literal, $.macro_variable_reference)),
+      field('member', choice($.macro_compound_name, $.macro_function_call, $.macro_quoting_function, $.identifier, $.name_literal, $.macro_variable_reference)),
+    )),
+
+    _expr_logic_cont: $ => seq(
+      choice(kw($, 'and'), kw($, 'or')),
+      $.expression,
+    ),
+
+    _expr_macro_if_branch: $ => choice(
+      seq(kw($, '%do'), ';', $._expr_logic_cont, kw($, '%end'), ';'),
+      seq($._expr_logic_cont, ';'),
+    ),
+
+    _expr_macro_if_cont: $ => prec.right(seq(
+      kw($, '%if'),
+      field('condition', $.macro_expression),
+      kw($, '%then'),
+      $._expr_macro_if_branch,
+      optional(seq(
+        kw($, '%else'),
+        choice(alias($._expr_macro_if_cont, $.macro_if_statement), $._expr_macro_if_branch),
+      )),
     )),
 
     binary_expression: $ => choice(
@@ -2926,6 +3101,8 @@ module.exports = grammar({
       prec.left(1, seq(field('left', $.expression), kw($, 'is'), optional(kw($, 'not')), choice(kw($, 'missing'), kw($, 'null')))),
       // Logical AND / OR
       prec.left(1, seq(field('left', $.expression), field('operator', choice(kw($, 'and'), kw($, 'or'))), field('right', $.expression))),
+      // Inline conditional logical continuation (%if ... %then and/or ...;)
+      prec.left(1, seq(field('left', $.expression), alias($._expr_macro_if_cont, $.macro_if_statement))),
     ),
 
     unary_expression: $ => prec(6, seq(
@@ -2933,11 +3110,20 @@ module.exports = grammar({
       field('operand', $.expression),
     )),
 
-    parenthesized_expression: $ => seq('(', choice($.expression, $._sql_select_query), ')'),
+    parenthesized_expression: $ => seq('(', choice($.expression, $._sql_query_expr), ')'),
 
     _func_parens: $ => seq(
       '(',
-      optional(sep1(',', seq(optional(kw($, 'distinct')), choice($._of_var_list, $.expression, $.format_specifier, '*')))),
+      optional(sep1(',', seq(
+        optional(kw($, 'distinct')),
+        choice(
+          $._of_var_list,
+          $.expression,
+          seq(optional(choice('??', '?')), $.format_specifier),
+          seq(choice('??', '?'), choice($.macro_variable_reference, $.macro_compound_name, $.identifier)),
+          '*',
+        ),
+      ))),
       ')',
     ),
 
@@ -2971,7 +3157,7 @@ module.exports = grammar({
       optional(token.immediate('.')),
     ),
 
-    number: $ => /\d+(\.\d*)?|\.\d+/,
+    number: $ => /(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?/,
 
     // ========================================================================
     // Global statements
